@@ -25,12 +25,17 @@ namespace PS07C3
         public string Telefono { get; set; }
         public string ClienteContado { get; set; }
     }
-    private void getUser(string usuario)
+
+    internal class LoginManager
+    {
+        private string password;
+
+        private void getUser(string usuario)
         {
             // Instanciamos el controlador pasandole la cadena de conexion
             LoginController loginController = new LoginController(cnn.db);
 
-            LoginModel _usuario = controlador.GetUser(usuario);
+            LoginModel _usuario = loginController.GetUser(usuario);
             // Obtiene y asigna usuario, busca el registro del usuario
 
             if (_usuario != null)
@@ -42,7 +47,7 @@ namespace PS07C3
                 cnn.miNombre = _usuario.Nombre;
 
                 // Obtiene y asigna la informacion de la compañia
-                InfoCiaModel infoEmpresa = controlador.BuscarInfoCia();
+                InfoCiaModel infoEmpresa = loginController.BuscarInfoCia();
                 if (infoEmpresa != null)
                 {
                     cnn.miRnc = infoEmpresa.Rnc;
