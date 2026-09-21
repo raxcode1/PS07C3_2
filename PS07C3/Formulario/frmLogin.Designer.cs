@@ -1,6 +1,6 @@
 ﻿namespace PS07C3
 {
-    partial class Form1
+    partial class frmLogin
     {
         /// <summary>
         /// Required designer variable.
@@ -98,9 +98,7 @@
             this.lblUsuario.Name = "lblUsuario";
             this.lblUsuario.Size = new System.Drawing.Size(64, 20);
             this.lblUsuario.TabIndex = 6;
-            this.lblUsuario.Text = "Usuario";
-            this.lblUsuario.Click += new System.EventHandler(this.label3_Click);
-            // 
+            this.lblUsuario.Text = "Usuario";            // 
             // lblPassword
             // 
             this.lblPassword.AutoSize = true;
