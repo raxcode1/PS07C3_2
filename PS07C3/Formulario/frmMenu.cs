@@ -94,6 +94,35 @@ namespace PS07C3
 
         }
 
+        private void usuarioToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmUsers frm = new frmUsers();
+            //frm.ShowDialog();
+        }
+
+        private void salirToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        private void pOSSToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            frmPOS frm = new frmPOS();
+            frm.ShowDialog();
+        }
+
+        private void aperturaDeCajaTopStripMenuItem_Click(object sender, EventArgs e)
+        {
+            frmCajasMvto frm = new frmCajasMvto();
+            frm.ShowDialog();
+        }
+
+        private void cajaToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            frmCajas frm = new frmCajas();
+            frm.ShowDialog();
+        }
+
         private void textBox1_TextChanged(object sender, EventArgs e)
         {
 

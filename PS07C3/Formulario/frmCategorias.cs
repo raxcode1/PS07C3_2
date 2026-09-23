@@ -24,12 +24,16 @@ namespace PS07C3
 
         private void frmCategorias_Load(object sender, EventArgs e)
         {
-
+            this.KeyPreview = true;
+            txtCategoria.Text = Busco.BuscaUltimoNumero("20");
         }
 
         private void frmCategorias_KeyDown(object sender, KeyEventArgs e)
         {
-
+            if (e.KeyCode == Keys.Escape)
+            {
+                this.Close();
+            }
         }
 
         private void txtCategoria_KeyPress(object sender, KeyPressEventArgs e)

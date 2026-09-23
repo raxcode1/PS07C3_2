@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace PS07C3
 {
-    internal class cnn
+    public class cnn
     {
         public static string db = "Data Source=DESKTOP-4C7J89I\\SQLEXPRESS;Initial Catalog=PS07C3;Integrated Security=True";
         public static string miSucursal;

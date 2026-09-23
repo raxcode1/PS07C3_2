@@ -48,10 +48,24 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Clases\Busco.cs" />
     <Compile Include="Clases\cnn.cs" />
     <Compile Include="Clases\Diseno.cs" />
+    <Compile Include="Clases\Txt.cs" />
     <Compile Include="Data\LoginController.cs" />
     <Compile Include="Data\LoginModel.cs" />
+    <Compile Include="Formulario\frmCajas.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmCajas.Designer.cs">
+      <DependentUpon>frmCajas.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmCajasMvto.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmCajasMvto.Designer.cs">
+      <DependentUpon>frmCajasMvto.cs</DependentUpon>
+    </Compile>
     <Compile Include="Formulario\frmCategorias.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -69,6 +83,12 @@
     </Compile>
     <Compile Include="Formulario\frmMenu.Designer.cs">
       <DependentUpon>frmMenu.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmPOS.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmPOS.Designer.cs">
+      <DependentUpon>frmPOS.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
