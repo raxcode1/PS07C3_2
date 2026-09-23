@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace PS07C3
 {
-    internal class LoginController
+    public class LoginController
     {
         private readonly string _connectionString;
         public LoginController(string connectionString)
