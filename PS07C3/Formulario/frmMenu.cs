@@ -1,0 +1,107 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Data.SqlClient;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace PS07C3
+{
+    public partial class frmMenu : Form
+    {
+        public frmMenu()
+        {
+            InitializeComponent();
+        }
+
+        private void timer1_Tick(object sender, EventArgs e)
+        {
+            lblHora.Text = DateTime.Now.ToString("hh:mm:ss");
+            lblFecha.Text = DateTime.Now.ToShortDateString();
+        }
+
+        private void frmMenu_Load(object sender, EventArgs e)
+        {
+            this.Text = "Menu"; // cambiamos el texto del formulario
+            this.KeyPreview = true; // activa las teclas de funcion
+            timer1.Enabled = true; // activa el relog
+
+            lblTitulo.Text = cnn.miRNCnombre;
+            lblNombre.Text = cnn.miNombre;
+            lblSucursal.Text = cnn.miSucursal;
+
+            AplicarPermiso(cnn.miUsuario);
+        }
+
+        private void AplicarPermiso(string _usuario)
+        {
+            DataTable permisos = ObtenerPermisos(_usuario);
+            foreach (ToolStripMenuItem item in menuStrip1.Items)
+            {
+                AplicaPermisoMenuItem(item, permisos);
+            }
+
+        }
+
+        private void AplicaPermisoMenuItem(ToolStripMenuItem menuItem, DataTable permisos)
+        {
+            DataRow[] filas = permisos.Select("OpcionMenu='");
+
+            if(filas.Length > 0)
+            {
+                menuItem.Enabled = Convert.ToBoolean(filas[0]["Habilitado"]);
+            }
+
+            // aplica recursivamente a los submenus
+
+            foreach (ToolStripMenuItem subItem in menuItem.DropDownItems.OfType<ToolStripMenuItem>())
+            { 
+                AplicaPermisoMenuItem(subItem, permisos);
+            }
+        }
+
+        private void frmMenu_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape) // pregunta si se presiona la tecla escape
+            {
+                this.Close();
+            }
+        }
+
+        private DataTable ObtenerPermisos(string _usuario)
+        {
+            string sq = @"SELECT OpcioMenu, Habilitado FROM UsuarioPermisos WHERE USERS = @USUARIO";
+
+            using (SqlConnection cn = new SqlConnection(cnn.db))
+            using (SqlCommand cmd = new SqlCommand(sq, cn))
+            {
+                cmd.Parameters.AddWithValue("@USUARIO", _usuario);
+                using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                {
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
+                    return dt;
+                }
+            }
+        }
+
+        private void sucursalesAlmToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void textBox1_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblUsuario_Click(object sender, EventArgs e)
+        {
+
+        }
+    }
+}

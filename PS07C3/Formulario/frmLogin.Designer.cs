@@ -81,6 +81,7 @@
             this.btnEnter.TabIndex = 4;
             this.btnEnter.Text = "Entrar";
             this.btnEnter.UseVisualStyleBackColor = true;
+            this.btnEnter.Click += new System.EventHandler(this.btnEnter_Click);
             // 
             // btnExit
             // 
@@ -90,6 +91,7 @@
             this.btnExit.TabIndex = 5;
             this.btnExit.Text = "Salir";
             this.btnExit.UseVisualStyleBackColor = true;
+            this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
             // 
             // lblUsuario
             // 

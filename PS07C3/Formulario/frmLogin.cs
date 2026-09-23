@@ -20,12 +20,13 @@ namespace PS07C3
         Boolean ExisteData;
 
         private void frmLogin_Load(object sender, EventArgs e)
-        { this.KeyPreview = true; // ACTIVA LAS TECLAS DE FUNCIONES
+        {
+            this.KeyPreview = true; // ACTIVA LAS TECLAS DE FUNCIONES
             this.Text = "Entrada";
             ExisteData = false;
         }
 
-        private void frmLogin_KeyDown(object sender, KeyEventArgs)
+        private void frmLogin_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape)
             {
@@ -37,8 +38,8 @@ namespace PS07C3
         {
             if ((int)e.KeyChar == (int)Keys.Enter)
             {
-                e.Handled = true
-                    if (txtUsuario.Text.Trim() != string.Empty)
+                e.Handled = true;
+                if (txtUsuario.Text.Trim() != string.Empty)
                 {
                     txtPassword.Focus();
                 }
@@ -60,16 +61,17 @@ namespace PS07C3
                 e.Handled = true;
                 if (txtPassword.Text.Trim() != string.Empty)
                 {
-                    btnEntrar.PerformClick();
+                    btnEnter.PerformClick();
                 }
             }
         }
 
-        private void btnEntrar_Click(object sender, EventArgs e)
+        private void btnEnter_Click(object sender, EventArgs e)
         {
             if (txtUsuario.Text.Trim() != string.Empty)
             {
                 if (txtPassword.Text.Trim() != string.Empty)
+                {
                     if (ExisteData)
                     {
                         frmMenu frm = new frmMenu();
@@ -79,14 +81,35 @@ namespace PS07C3
             }
         }
 
-    private void btnSalir_Click(object sender, EventArgs e)
+        private void btnExit_Click(object sender, EventArgs e)
         {
             Application.Exit();
         }
 
-    private void getUser(string username)
+        private void getUser(string username)
         {
-            ExisteData = false;
+            LoginController controlador = new LoginController(cnn.db);
+            LoginModel _usuario = controlador.GetUser(username);
+
+            if (_usuario != null)
+            {
+                string password = _usuario.Clave;
+                cnn.miSucursal = _usuario.Sucursal;
+                cnn.miUsuario = _usuario.Users;
+                cnn.miNombre = _usuario.Nombre;
+
+                InfoCiaModel infoEmpresa = controlador.BuscarInfoCia();
+
+                if (infoEmpresa != null)
+                {
+                    cnn.miRnc = infoEmpresa.Rnc;
+                    cnn.miDireccion = infoEmpresa.Direction;
+                    cnn.miTelefono = infoEmpresa.Telefono;
+                    cnn.miCorreo = infoEmpresa.Correo;
+                    cnn.miCteContado = infoEmpresa.ClienteContado;
+                    ExisteData = true;
+                }
+            }
         }
     }
 }

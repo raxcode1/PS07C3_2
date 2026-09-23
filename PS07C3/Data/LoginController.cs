@@ -20,10 +20,10 @@ namespace PS07C3
         {
             string query = @"SELECT CLAVE, SUCURSAL, NOMBRE
                             FROM USUARIO
-                            WHERE ACTIVO = @A1 AND USERS = @2";
+                            WHERE ACTIVO = @A1 AND USERS = @A2";
             using (SqlConnection cn = new SqlConnection(_connectionString))
             {
-            cn.Open();
+                cn.Open();
                 using (SqlCommand cmd = new SqlCommand(query, cn))
                 {
                     cmd.Parameters.AddWithValue("@A1", "1");
@@ -46,15 +46,15 @@ namespace PS07C3
             return null;
         }
         public InfoCiaModel BuscarInfoCia()
-        { string query = @"SELECT RN, CIANOMBRE, DIRECCION, CORREO, TELEFONO, CLIENTECONTADO
-FROM INFOCIA WHERE IDINFOCIA = @A1";
-        using (SqlDataReader cn = new SqlConnection(_connectionString))
         {
+            string query = @"SELECT RN, CIANOMBRE, DIRECCION, CORREO, TELEFONO, CLIENTECONTADO
+FROM INFOCIA WHERE IDINFOCIA = @A1";
+            using (SqlConnection cn = new SqlConnection(_connectionString))
+            {
                 cn.Open();
                 using (SqlCommand cmd = new SqlCommand(query, cn))
                 {
                     cmd.Parameters.AddWithValue("@A1", 1);
-                    cmd.Parameters.AddWithValue("@A2", usuario);
                     using (SqlDataReader rd = cmd.ExecuteReader())
                     {
                         if (rd.Read())
@@ -71,7 +71,8 @@ FROM INFOCIA WHERE IDINFOCIA = @A1";
                         }
                     }
                 }
-            } return null;
+            }
+            return null;
         }
     }
 }

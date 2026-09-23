@@ -1,0 +1,285 @@
+﻿/*using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+*/
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace PS07C3
+ 
+{
+    public class Estilo
+    {
+        public class Colors
+        {
+            public static Color _save = Color.FromArgb(46, 204, 113);  // forecolor blanco
+            public static Color _clean = Color.FromArgb(52, 152, 219); // Azul
+            public static Color _delete = Color.FromArgb(231, 76, 60); // Rojo Alerta
+            public static Color _close = Color.FromArgb(127, 140, 141); // forecolor blanco
+
+            public static Color _guardar = Color.FromArgb(23, 162, 184);  // forecolor blanco
+            public static Color _limpiar = Color.FromArgb(40, 167, 69);// forecolor blanco
+            public static Color _borrar = Color.FromArgb(220, 53, 69); // forecolor blanco
+            public static Color _salir = Color.FromArgb(52, 58, 64);  // forecolor blanco
+
+            public static Color _edit = Color.FromArgb(111, 66, 193); // Color.FromArgb(255, 193, 7);
+            public static Color _buscar = Color.FromArgb(37, 99, 235);
+
+            public static Color _red = Color.Red;
+        }
+
+        public static void ColorearTabs(TabControl tab)
+        {
+            Color[] paleta = new Color[]
+            {
+                Color.FromArgb(0,123,255),
+                Color.FromArgb(40,167,69),
+                Color.FromArgb(255,193,7),
+                Color.FromArgb(220,53,69)
+            };
+
+            for (int i = 0; i < tab.TabPages.Count; i++)
+            {
+                tab.TabPages[i].Tag = paleta[i % paleta.Length];
+            }
+        }
+
+        public class Botons
+        {
+            [DllImport("Gdi32.dll", EntryPoint = "CreateRoundRectRgn")]
+            public static extern IntPtr CreateRoundRectRgn(int nLeftRect, int nTopRect,
+            int nRightRect, int nBottomRect, int nWidthEllipse, int nHeightEllipse);
+
+            public static void EstiloBoton(Button btn, Color color, Color letraColor, int _negrita)
+            {
+                btn.FlatStyle = FlatStyle.Flat;
+                btn.FlatAppearance.BorderSize = 0; // siempre 0 
+                btn.BackColor = color;
+                btn.ForeColor = letraColor;
+                if (_negrita == 1) btn.Font = new System.Drawing.Font("Segoe UI", 9, FontStyle.Bold);
+                if (_negrita == 0) btn.Font = new System.Drawing.Font("Segoe UI", 9, FontStyle.Regular);
+                btn.Cursor = Cursors.Hand;
+                btn.TabStop = true;
+
+                // Método para aplicar bordes redondeados
+                void AplicarRegion()
+                {
+                    btn.Region = Region.FromHrgn(
+                        CreateRoundRectRgn(0, 0, btn.Width, btn.Height, 10, 10)
+                    );
+                }
+
+                AplicarRegion();
+
+                btn.Resize += (s, e) => AplicarRegion();
+
+                Color original = color;
+                Color hover = ControlPaint.Light(original);
+                Color focus = ControlPaint.Dark(original);
+
+                // Hover
+                btn.MouseEnter += (s, e) =>
+                {
+                    if (!btn.Focused)
+                    {
+                        btn.BackColor = hover;
+                        AplicarRegion(); // importante
+                    }
+                };
+
+                btn.MouseLeave += (s, e) =>
+                {
+                    if (!btn.Focused)
+                    {
+                        btn.BackColor = original;
+                        AplicarRegion(); // importante
+                    }
+                };
+
+                // Focus
+                btn.Enter += (s, e) =>
+                {
+                    btn.BackColor = focus;
+
+                    // NO usar BorderSize 
+                    // Simular borde con color más oscuro
+                    AplicarRegion(); // clave
+                };
+
+                btn.Leave += (s, e) =>
+                {
+                    btn.BackColor = original;
+                    AplicarRegion(); // clave
+                };
+            }
+        }
+
+        public static void AplicarEstiloGrid(DataGridView dgv)
+        {
+            dgv.BorderStyle = BorderStyle.None;
+            dgv.BackgroundColor = Color.White;
+            dgv.EnableHeadersVisualStyles = false;
+
+            dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            dgv.ColumnHeadersDefaultCellStyle.Padding = new Padding(0, 6, 0, 6);
+            dgv.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(30, 30, 30);
+            dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            dgv.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9, FontStyle.Bold);
+
+            dgv.DefaultCellStyle.SelectionBackColor = Color.Cyan;
+            dgv.DefaultCellStyle.SelectionForeColor = Color.Black;
+
+            dgv.RowTemplate.Height = 28;
+        }
+
+        public static void AgregarSombra(Control parent, Control control)
+        {
+            Panel sombra = new Panel
+            {
+                Size = control.Size,
+                Location = new Point(control.Left + 3, control.Top + 3),
+                BackColor = Color.FromArgb(40, 0, 0, 0)
+            };
+
+            parent.Controls.Add(sombra);
+            sombra.SendToBack(); // importante
+
+            // Mantener sincronizado si el control se mueve
+            control.LocationChanged += (s, e) =>
+            {
+                sombra.Location = new Point(control.Left + 3, control.Top + 3);
+            };
+
+            control.SizeChanged += (s, e) =>
+            {
+                sombra.Size = control.Size;
+            };
+        }
+    }
+
+    public class tabCtrl
+    {
+        public static class EstiloTabControl
+        {
+            // Guardar hover por cada TabControl
+            private static Dictionary<TabControl, int> hoverIndex = new Dictionary<TabControl, int>();
+
+            public static void Aplicar(TabControl tab)
+            {
+                tab.DrawMode = TabDrawMode.OwnerDrawFixed;
+                tab.Padding = new Point(20, 8);
+
+                tab.DrawItem += Tab_DrawItem;
+                tab.MouseMove += Tab_MouseMove;
+                tab.MouseLeave += Tab_MouseLeave;
+
+                hoverIndex[tab] = -1;
+            }
+
+            private static void Tab_MouseMove(object sender, MouseEventArgs e)
+            {
+                TabControl tab = sender as TabControl;
+
+                for (int i = 0; i < tab.TabPages.Count; i++)
+                {
+                    if (tab.GetTabRect(i).Contains(e.Location))
+                    {
+                        if (hoverIndex[tab] != i)
+                        {
+                            hoverIndex[tab] = i;
+                            tab.Invalidate();
+                        }
+                        return;
+                    }
+                }
+
+                hoverIndex[tab] = -1;
+            }
+
+            private static void Tab_MouseLeave(object sender, EventArgs e)
+            {
+                TabControl tab = sender as TabControl;
+                hoverIndex[tab] = -1;
+                tab.Invalidate();
+            }
+
+            private static GraphicsPath GetRoundedPath(Rectangle rect, int radius)
+            {
+                GraphicsPath path = new GraphicsPath();
+
+                path.AddArc(rect.X, rect.Y, radius, radius, 180, 90);
+                path.AddArc(rect.Right - radius, rect.Y, radius, radius, 270, 90);
+                path.AddArc(rect.Right - radius, rect.Bottom - radius, radius, radius, 0, 90);
+                path.AddArc(rect.X, rect.Bottom - radius, radius, radius, 90, 90);
+
+                path.CloseFigure();
+                return path;
+            }
+
+            private static void Tab_DrawItem(object sender, DrawItemEventArgs e)
+            {
+                TabControl tab = sender as TabControl;
+                TabPage page = tab.TabPages[e.Index];
+
+                Rectangle rect = tab.GetTabRect(e.Index);
+                rect.Inflate(-2, -2);
+
+                bool isSelected = tab.SelectedIndex == e.Index;
+                bool isHover = hoverIndex.ContainsKey(tab) && hoverIndex[tab] == e.Index;
+
+                Color fondo = Color.FromArgb(230, 230, 230);
+                Color texto = Color.Black;
+
+                if (isSelected)
+                    fondo = Color.White;
+                else if (isHover)
+                    fondo = Color.FromArgb(210, 225, 245);
+
+                using (GraphicsPath path = GetRoundedPath(rect, 10))
+                using (SolidBrush brush = new SolidBrush(fondo))
+                {
+                    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                    e.Graphics.FillPath(brush, path);
+                }
+
+                // Línea activa tipo Chrome
+                if (isSelected)
+                {
+                    using (Pen pen = new Pen(Color.FromArgb(0, 120, 215), 3))
+                    {
+                        e.Graphics.DrawLine(
+                            pen,
+                            rect.Left + 10,
+                            rect.Bottom - 2,
+                            rect.Right - 10,
+                            rect.Bottom - 2
+                        );
+                    }
+                }
+
+                TextRenderer.DrawText(
+                    e.Graphics,
+                    page.Text,
+                    tab.Font,
+                    rect,
+                    texto,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
+                );
+            }
+        }
+    }
+
+}
