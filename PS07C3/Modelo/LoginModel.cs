@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace PS07C3
 {
-    internal class LoginModel
+    public class LoginModel
     {
         public string Clave { get; set; }
         public string Sucursal { get; set; }
@@ -16,7 +16,7 @@ namespace PS07C3
 
     }
 
-    internal class InfoCiaModel
+    public class InfoCiaModel
     {
         public string Rnc { get; set; }
         public string Cianombre { get; set; }

@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmLogin));
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.txtUsuario = new System.Windows.Forms.TextBox();
             this.lblFecha = new System.Windows.Forms.Label();
@@ -42,18 +43,21 @@
             // 
             // pictureBox1
             // 
-            this.pictureBox1.Location = new System.Drawing.Point(103, 48);
+            this.pictureBox1.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox1.Image")));
+            this.pictureBox1.Location = new System.Drawing.Point(92, 44);
             this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(166, 157);
-            this.pictureBox1.TabIndex = 0;
+            this.pictureBox1.Size = new System.Drawing.Size(177, 175);
+            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
+            this.pictureBox1.TabIndex = 8;
             this.pictureBox1.TabStop = false;
+            this.pictureBox1.Click += new System.EventHandler(this.pictureBox1_Click);
             // 
             // txtUsuario
             // 
             this.txtUsuario.Location = new System.Drawing.Point(60, 259);
             this.txtUsuario.Name = "txtUsuario";
             this.txtUsuario.Size = new System.Drawing.Size(230, 26);
-            this.txtUsuario.TabIndex = 1;
+            this.txtUsuario.TabIndex = 0;
             // 
             // lblFecha
             // 
@@ -61,7 +65,7 @@
             this.lblFecha.Location = new System.Drawing.Point(12, 21);
             this.lblFecha.Name = "lblFecha";
             this.lblFecha.Size = new System.Drawing.Size(89, 20);
-            this.lblFecha.TabIndex = 2;
+            this.lblFecha.TabIndex = 4;
             this.lblFecha.Text = "dd/mm/yyyy";
             // 
             // lblHora
@@ -70,7 +74,7 @@
             this.lblHora.Location = new System.Drawing.Point(282, 21);
             this.lblHora.Name = "lblHora";
             this.lblHora.Size = new System.Drawing.Size(71, 20);
-            this.lblHora.TabIndex = 3;
+            this.lblHora.TabIndex = 5;
             this.lblHora.Text = "00:00:00";
             // 
             // btnEnter
@@ -78,7 +82,7 @@
             this.btnEnter.Location = new System.Drawing.Point(81, 364);
             this.btnEnter.Name = "btnEnter";
             this.btnEnter.Size = new System.Drawing.Size(73, 35);
-            this.btnEnter.TabIndex = 4;
+            this.btnEnter.TabIndex = 2;
             this.btnEnter.Text = "Entrar";
             this.btnEnter.UseVisualStyleBackColor = true;
             this.btnEnter.Click += new System.EventHandler(this.btnEnter_Click);
@@ -88,7 +92,7 @@
             this.btnExit.Location = new System.Drawing.Point(194, 364);
             this.btnExit.Name = "btnExit";
             this.btnExit.Size = new System.Drawing.Size(75, 35);
-            this.btnExit.TabIndex = 5;
+            this.btnExit.TabIndex = 3;
             this.btnExit.Text = "Salir";
             this.btnExit.UseVisualStyleBackColor = true;
             this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
@@ -116,7 +120,9 @@
             this.txtPassword.Location = new System.Drawing.Point(60, 311);
             this.txtPassword.Name = "txtPassword";
             this.txtPassword.Size = new System.Drawing.Size(230, 26);
-            this.txtPassword.TabIndex = 8;
+            this.txtPassword.TabIndex = 1;
+            this.txtPassword.UseSystemPasswordChar = true;
+            this.txtPassword.TextChanged += new System.EventHandler(this.txtPassword_TextChanged);
             // 
             // frmLogin
             // 

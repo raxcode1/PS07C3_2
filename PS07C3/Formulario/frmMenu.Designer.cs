@@ -130,31 +130,31 @@
             // aperturaDeCajaToolStripMenuItem
             // 
             this.aperturaDeCajaToolStripMenuItem.Name = "aperturaDeCajaToolStripMenuItem";
-            this.aperturaDeCajaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.aperturaDeCajaToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
             this.aperturaDeCajaToolStripMenuItem.Text = "Apertura de Caja";
             // 
             // cierreDeCajaToolStripMenuItem
             // 
             this.cierreDeCajaToolStripMenuItem.Name = "cierreDeCajaToolStripMenuItem";
-            this.cierreDeCajaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.cierreDeCajaToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
             this.cierreDeCajaToolStripMenuItem.Text = "Cierre de Caja";
             // 
             // reporteDeVentaToolStripMenuItem
             // 
             this.reporteDeVentaToolStripMenuItem.Name = "reporteDeVentaToolStripMenuItem";
-            this.reporteDeVentaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.reporteDeVentaToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
             this.reporteDeVentaToolStripMenuItem.Text = "Reporte de Venta";
             // 
             // movimientosToolStripMenuItem
             // 
             this.movimientosToolStripMenuItem.Name = "movimientosToolStripMenuItem";
-            this.movimientosToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.movimientosToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
             this.movimientosToolStripMenuItem.Text = "Movimientos";
             // 
             // cajaToolStripMenuItem
             // 
             this.cajaToolStripMenuItem.Name = "cajaToolStripMenuItem";
-            this.cajaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.cajaToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
             this.cajaToolStripMenuItem.Text = "Caja";
             // 
             // inventarioToolStripMenuItem

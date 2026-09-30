@@ -1,4 +1,4 @@
-﻿namespace PS07C3.Formulario
+﻿namespace PS07C3
 {
     partial class frmPOS
     {

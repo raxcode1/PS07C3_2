@@ -49,11 +49,13 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Clases\Busco.cs" />
+    <Compile Include="Modelo\CategoriaModel.cs" />
     <Compile Include="Clases\cnn.cs" />
     <Compile Include="Clases\Diseno.cs" />
     <Compile Include="Clases\Txt.cs" />
+    <Compile Include="Controller\CategoriasController.cs" />
     <Compile Include="Data\LoginController.cs" />
-    <Compile Include="Data\LoginModel.cs" />
+    <Compile Include="Modelo\LoginModel.cs" />
     <Compile Include="Formulario\frmCajas.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -124,7 +126,6 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Modelo\" />
     <Folder Include="Reporte\" />
     <Folder Include="Ventana\" />
   </ItemGroup>
