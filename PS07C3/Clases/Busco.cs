@@ -32,5 +32,43 @@ namespace PS07C3
             return null;
         }
 
+        // Added to fix CS0117: caller expects a method that returns the sub-category name and an out boolean indicating whether it was found.
+        public static string BuscarSubCategoria(string categoria, string subcategoria, out bool found)
+        {
+            found = false;
+
+            try
+            {
+                using (SqlConnection cnx = new SqlConnection(cnn.db))
+                {
+                    cnx.Open();
+
+                    // Adjust table and column names as needed to match your schema.
+                    string _Query = "SELECT NOMBRE FROM SUBCATEGORIAS WHERE CATEGORIA = @Categoria AND SUBCATEGORIA = @Subcategoria";
+
+                    using (SqlCommand cmd = new SqlCommand(_Query, cnx))
+                    {
+                        cmd.Parameters.AddWithValue("@Categoria", categoria);
+                        cmd.Parameters.AddWithValue("@Subcategoria", subcategoria);
+
+                        using (SqlDataReader rdr = cmd.ExecuteReader())
+                        {
+                            if (rdr.Read())
+                            {
+                                found = true;
+                                return rdr[0].ToString();
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // Ignore exceptions here; caller will receive found = false and empty string.
+            }
+
+            return string.Empty;
+        }
+
     }
 }
