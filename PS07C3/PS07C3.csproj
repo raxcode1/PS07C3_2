@@ -130,5 +130,8 @@
     <Folder Include="Reporte\" />
     <Folder Include="Ventana\" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="Clases\GrantAccess.sql" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

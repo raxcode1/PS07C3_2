@@ -8,7 +8,7 @@ namespace PS07C3
 {
     public class cnn
     {
-        public static string db = "Data Source=DESKTOP-4C7J89I\\SQLEXPRESS;Initial Catalog=PS07C3;Integrated Security=True";
+        public static string db = "Data Source=DESKTOP-4C7J89I\\SQLEXPRESS;Initial Catalog=DBPOSS;Integrated Security=True";
         public static string miSucursal;
         public static string miUsuario;
         public static string miNombre;

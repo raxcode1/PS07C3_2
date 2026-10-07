@@ -1,4 +1,5 @@
-﻿using System;
+﻿using PS07C3;
+using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Linq;
@@ -23,7 +24,7 @@ namespace PS07C3
             using (var command = new SqlCommand(query, connection)) // envia el script al motor de la bd
             {
                 command.Parameters.AddWithValue("@A1", _categoria); // asigna el valor al parametro
-                command.Parameters.AddWithValue("@A2", "1"); 
+                command.Parameters.AddWithValue("@A2", "1");
 
                 connection.Open(); // abre la conexion a la base de datos
                 using (var reader = command.ExecuteReader()) // ejecuta el script
@@ -33,7 +34,7 @@ namespace PS07C3
                         lista.Add(new CategoriaModel // carga la data obtenida al modelo
                         {
                             // asigna a cada columna del modelo la data de la tabla (contenedor reader)
-                            CategoriaID = Convert.ToInt32(reader["CategoriaID"]), 
+                            CategoriaID = Convert.ToInt32(reader["CategoriaID"]),
                             CategoriaNombre = reader["CategoriaNombre"].ToString(),
                             Descripcion = reader["Descripcion"].ToString(),
                             Activo = Convert.ToInt32(reader["Activo"])
@@ -43,7 +44,7 @@ namespace PS07C3
             }
             return lista; // devuelve la data a la vista
         }
-        
+
         // Insertar una nueva categoria
         public bool InsertarCategoria(CategoriaModel categoria)
         {

@@ -178,14 +178,32 @@ namespace PS07C3
         }
 
         private void btnEditarLinea_Click(object sender, EventArgs e)
-        {
-            LimpiarDetalle();
+        {    
+            // Prefer using SelectedRows (ensure SelectionMode = FullRowSelect)
+            if (dgv.SelectedRows.Count > 0)
+            {
+                var row = dgv.SelectedRows[0];
+                txtSubcategoria.Text = row.Cells[0]?.Value?.ToString() ?? string.Empty;
+                txtSubnombre.Text   = row.Cells[1]?.Value?.ToString() ?? string.Empty;
 
-            txtSubcategoria.Text = dgv.CurrentRow.Cells[0].Value.ToString();
-            txtSubnombre.Text = dgv.CurrentRow.Cells[1].Value.ToString();
+                BorrarUnaLineaDgv();
+                txtSubcategoria.Focus();
+                return;
+            }
 
-            BorrarUnaLineaDgv();
-            txtSubcategoria.Focus();
+            // Fallback: use SelectedCells if rows are not full-row selected
+            if (dgv.SelectedCells.Count > 0)
+            {
+                var row = dgv.SelectedCells[0].OwningRow;
+                txtSubcategoria.Text = row.Cells[0]?.Value?.ToString() ?? string.Empty;
+                txtSubnombre.Text   = row.Cells[1]?.Value?.ToString() ?? string.Empty;
+
+                BorrarUnaLineaDgv();
+                txtSubcategoria.Focus();
+                return;
+            }
+
+            MessageBox.Show("Please select a row before editing.", "No selection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         #endregion
 
@@ -395,10 +413,21 @@ namespace PS07C3
         {
             int cuantaSon = Convert.ToInt32(dgv.RowCount);
 
+            // If there are no rows, do nothing (avoid ArgumentNullException on CurrentRow)
+            if (cuantaSon == 0)
+                return;
+
             if (cuantaSon == 1)
+            {
                 dgv.Rows.RemoveAt(dgv.RowCount - 1);
+            }
             else
-                dgv.Rows.Remove(dgv.CurrentRow);
+            {
+                // CurrentRow should be non-null here because cuantaSon > 1,
+                // but guard anyway to be safe.
+                if (dgv.CurrentRow != null)
+                    dgv.Rows.Remove(dgv.CurrentRow);
+            }
         }
 
         private void LimpiarDetalle()

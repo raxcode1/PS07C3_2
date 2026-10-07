@@ -18,6 +18,7 @@ namespace PS07C3
         }
 
         Boolean ExisteData;
+        string _storedPassword = string.Empty;
 
         private void frmLogin_Load(object sender, EventArgs e)
         {
@@ -68,16 +69,45 @@ namespace PS07C3
 
         private void btnEnter_Click(object sender, EventArgs e)
         {
-            if (txtUsuario.Text.Trim() != string.Empty)
+            var user = txtUsuario.Text.Trim();
+            var pass = txtPassword.Text;
+
+            if (string.IsNullOrEmpty(user))
             {
-                if (txtPassword.Text.Trim() != string.Empty)
-                {
-                    if (ExisteData)
-                    {
-                        frmMenu frm = new frmMenu();
-                        frm.ShowDialog();
-                    }
-                }
+                MessageBox.Show("Ingrese el usuario.", "Faltan datos", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                txtUsuario.Focus();
+                return;
+            }
+
+            if (string.IsNullOrEmpty(pass))
+            {
+                MessageBox.Show("Ingrese la contraseña.", "Faltan datos", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                txtPassword.Focus();
+                return;
+            }
+
+            // Ensure we have loaded user data before validating password.
+            if (!ExisteData)
+            {
+                getUser(user);
+            }
+
+            if (!ExisteData)
+            {
+                MessageBox.Show("Usuario no encontrado o inactivo.", "Acceso denegado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Simple plaintext check; update if you store hashed passwords.
+            if (_storedPassword == pass)
+            {
+                frmMenu frm = new frmMenu();
+                frm.ShowDialog();
+            }
+            else
+            {
+                MessageBox.Show("Usuario o contraseña incorrectos.", "Acceso denegado",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -93,10 +123,13 @@ namespace PS07C3
 
             if (_usuario != null)
             {
-                string password = _usuario.Clave;
+                // store the password returned from the DB for verification
+                _storedPassword = _usuario.Clave ?? string.Empty;
                 cnn.miSucursal = _usuario.Sucursal;
                 cnn.miUsuario = _usuario.Users;
                 cnn.miNombre = _usuario.Nombre;
+                // mark that user exists; still try to fetch company info
+                ExisteData = true;
 
                 InfoCiaModel infoEmpresa = controlador.BuscarInfoCia();
 
@@ -107,7 +140,6 @@ namespace PS07C3
                     cnn.miTelefono = infoEmpresa.Telefono;
                     cnn.miCorreo = infoEmpresa.Correo;
                     cnn.miCteContado = infoEmpresa.ClienteContado;
-                    ExisteData = true;
                 }
             }
         }

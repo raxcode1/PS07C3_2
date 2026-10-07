@@ -111,6 +111,15 @@ namespace PS07C3
             frm.ShowDialog();
         }
 
+        private void categoriasToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // Open the Categorias form as a modal dialog
+            using (var frm = new frmCategorias())
+            {
+                frm.ShowDialog();
+            }
+        }
+
         private void aperturaDeCajaTopStripMenuItem_Click(object sender, EventArgs e)
         {
             frmCajasMvto frm = new frmCajasMvto();

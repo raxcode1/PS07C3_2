@@ -47,8 +47,9 @@ namespace PS07C3
         }
         public InfoCiaModel BuscarInfoCia()
         {
-            string query = @"SELECT RN, CIANOMBRE, DIRECCION, CORREO, TELEFONO, CLIENTECONTADO
+            string query = @"SELECT RNC, CIANOMBRE, DIRECCION, CORREO, TELEFONO, CLIENTECONTADO
 FROM INFOCIA WHERE IDINFOCIA = @A1";
+
             using (SqlConnection cn = new SqlConnection(_connectionString))
             {
                 cn.Open();
@@ -61,7 +62,7 @@ FROM INFOCIA WHERE IDINFOCIA = @A1";
                         {
                             return new InfoCiaModel
                             {
-                                Rnc = rd["RN"].ToString(),
+                                Rnc = rd["RNC"].ToString(),
                                 Cianombre = rd["CIANOMBRE"].ToString(),
                                 Direction = rd["DIRECCION"].ToString(),
                                 Correo = rd["CORREO"].ToString(),
