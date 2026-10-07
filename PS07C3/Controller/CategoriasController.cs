@@ -1,10 +1,10 @@
-﻿using PS07C3;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using PS07C3;
 
 namespace PS07C3
 {
@@ -153,6 +153,63 @@ namespace PS07C3
                 }
             }
             return lista;
+        }
+
+        public bool GuardarCategoriaCompleta(CategoriaModel categoria, List<CategoriaSubModel> subCategorias, bool esEdicion)
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                connection.Open();
+                using (var transaction = connection.BeginTransaction())
+                {
+                    try
+                    {
+                        // 1. Guardar o Actualizar Cabecera
+                        string queryHeader = esEdicion
+                            ? @"UPDATE Categorias SET CategoriaNombre = @Nombre, Descripcion = @Desc, Activo = 1 WHERE CategoriaID = @ID"
+                            : @"INSERT INTO Categorias (CategoriaID, CategoriaNombre, Descripcion, Activo) VALUES (@ID, @Nombre, @Desc, 1)";
+
+                        using (var cmdHeader = new SqlCommand(queryHeader, connection, transaction))
+                        {
+                            cmdHeader.Parameters.AddWithValue("@ID", categoria.CategoriaID);
+                            cmdHeader.Parameters.AddWithValue("@Nombre", categoria.CategoriaNombre);
+                            cmdHeader.Parameters.AddWithValue("@Desc", (object)categoria.Descripcion ?? DBNull.Value);
+                            cmdHeader.ExecuteNonQuery();
+                        }
+
+                        // 2. Limpiar Subcategorías anteriores
+                        string queryDelete = "DELETE FROM Categorias_Sub WHERE IDCATEGORIA = @ID";
+                        using (var cmdDelete = new SqlCommand(queryDelete, connection, transaction))
+                        {
+                            cmdDelete.Parameters.AddWithValue("@ID", categoria.CategoriaID.ToString());
+                            cmdDelete.ExecuteNonQuery();
+                        }
+
+                        // 3. Insertar Subcategorías desde el detalle
+                        string queryDetail = @"INSERT INTO Categorias_Sub (IDCATEGORIA, SUBCATEGORIA, NOMBRE, ESTATUS) 
+                                       VALUES (@IDCATEGORIA, @SUBCATEGORIA, @NOMBRE, 1)";
+
+                        foreach (var sub in subCategorias)
+                        {
+                            using (var cmdDetail = new SqlCommand(queryDetail, connection, transaction))
+                            {
+                                cmdDetail.Parameters.AddWithValue("@IDCATEGORIA", categoria.CategoriaID.ToString());
+                                cmdDetail.Parameters.AddWithValue("@SUBCATEGORIA", sub.SUBCATEGORIA);
+                                cmdDetail.Parameters.AddWithValue("@NOMBRE", sub.NOMBRE);
+                                cmdDetail.ExecuteNonQuery();
+                            }
+                        }
+
+                        transaction.Commit();
+                        return true;
+                    }
+                    catch
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
+            }
         }
         #endregion
     }

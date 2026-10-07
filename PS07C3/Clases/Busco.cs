@@ -18,7 +18,7 @@ namespace PS07C3
                 string _Query = "SELECT CONTADOR + 1 AS ULTIMO FROM CONTADORES WHERE NMID = @NMID";
 
                 SqlCommand cmd = new SqlCommand(_Query, cnx);
-                cmd.Parameters.AddWithValue("@A1", _nmID);
+                cmd.Parameters.AddWithValue("@NMID", _nmID);
                 SqlDataReader rdr = cmd.ExecuteReader();
 
                 if (rdr.Read())
@@ -43,13 +43,20 @@ namespace PS07C3
                 {
                     cnx.Open();
 
-                    // Adjust table and column names as needed to match your schema.
-                    string _Query = "SELECT NOMBRE FROM SUBCATEGORIAS WHERE CATEGORIA = @Categoria AND SUBCATEGORIA = @Subcategoria";
+                    // Use the same table and column names used elsewhere in the project (Categorias_Sub)
+                    // Compare trimmed and lower-cased values to avoid mismatches due to spaces or case.
+                    string _Query = "SELECT NOMBRE FROM Categorias_Sub " +
+                                    "WHERE LOWER(LTRIM(RTRIM(CAST(IDCATEGORIA AS VARCHAR(50))))) = @Categoria " +
+                                    "AND LOWER(LTRIM(RTRIM(SUBCATEGORIA))) = @Subcategoria";
 
                     using (SqlCommand cmd = new SqlCommand(_Query, cnx))
                     {
-                        cmd.Parameters.AddWithValue("@Categoria", categoria);
-                        cmd.Parameters.AddWithValue("@Subcategoria", subcategoria);
+                        // Prepare safe comparison values
+                        var catParam = (categoria ?? string.Empty).Trim().ToLower();
+                        var subParam = (subcategoria ?? string.Empty).Trim().ToLower();
+
+                        cmd.Parameters.AddWithValue("@Categoria", catParam);
+                        cmd.Parameters.AddWithValue("@Subcategoria", subParam);
 
                         using (SqlDataReader rdr = cmd.ExecuteReader())
                         {

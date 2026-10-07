@@ -42,5 +42,36 @@ namespace PS07C3
                 cmd.ExecuteNonQuery();
             }
         }
+
+        public static string BuscarSubCategoria(string idCategoria, string subCategoria, out bool found)
+        {
+            found = false;
+            string nombreSubCategoria = string.Empty;
+
+            string query = @"SELECT NOMBRE 
+                       FROM Categorias_Sub 
+                      WHERE IDCATEGORIA = @IDCATEGORIA 
+                        AND SUBCATEGORIA = @SUBCATEGORIA";
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            using (SqlCommand cmd = new SqlCommand(query, cnx))
+            {
+                cmd.Parameters.AddWithValue("@IDCATEGORIA", idCategoria);
+                cmd.Parameters.AddWithValue("@SUBCATEGORIA", subCategoria);
+
+                cnx.Open();
+                using (SqlDataReader rdr = cmd.ExecuteReader())
+                {
+                    if (rdr.Read())
+                    {
+                        found = true;
+                        nombreSubCategoria = rdr["NOMBRE"].ToString();
+                    }
+                }
+            }
+
+            return nombreSubCategoria;
+        }
+
     }
 }

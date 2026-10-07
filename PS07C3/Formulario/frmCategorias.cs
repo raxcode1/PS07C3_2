@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.Drawing.Text;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Drawing.Text;
 
 using static PS07C3.Estilo;
 using static PS07C3.tabCtrl;
@@ -121,13 +121,8 @@ namespace PS07C3
             {
                 if (!string.IsNullOrWhiteSpace(txtSubcategoria.Text))
                 {
-                    txtSubnombre.Text = Busco.BuscarSubCategoria(txtCategoria.Text, txtSubcategoria.Text, out bool found);
+                    txtSubnombre.Text = Buscar.BuscarSubCategoria(txtCategoria.Text, txtSubcategoria.Text, out bool found);
 
-                    if (!found)
-                    {
-                        MessageBox.Show($"Sub Categoria, no existe", "PVTA",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    }
                 }
             }
         }
@@ -178,32 +173,14 @@ namespace PS07C3
         }
 
         private void btnEditarLinea_Click(object sender, EventArgs e)
-        {    
-            // Prefer using SelectedRows (ensure SelectionMode = FullRowSelect)
-            if (dgv.SelectedRows.Count > 0)
-            {
-                var row = dgv.SelectedRows[0];
-                txtSubcategoria.Text = row.Cells[0]?.Value?.ToString() ?? string.Empty;
-                txtSubnombre.Text   = row.Cells[1]?.Value?.ToString() ?? string.Empty;
+        {
+            LimpiarDetalle();
 
-                BorrarUnaLineaDgv();
-                txtSubcategoria.Focus();
-                return;
-            }
+            txtSubcategoria.Text = dgv.CurrentRow.Cells[0].Value.ToString();
+            txtSubnombre.Text = dgv.CurrentRow.Cells[1].Value.ToString();
 
-            // Fallback: use SelectedCells if rows are not full-row selected
-            if (dgv.SelectedCells.Count > 0)
-            {
-                var row = dgv.SelectedCells[0].OwningRow;
-                txtSubcategoria.Text = row.Cells[0]?.Value?.ToString() ?? string.Empty;
-                txtSubnombre.Text   = row.Cells[1]?.Value?.ToString() ?? string.Empty;
-
-                BorrarUnaLineaDgv();
-                txtSubcategoria.Focus();
-                return;
-            }
-
-            MessageBox.Show("Please select a row before editing.", "No selection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            BorrarUnaLineaDgv();
+            txtSubcategoria.Focus();
         }
         #endregion
 
@@ -215,64 +192,44 @@ namespace PS07C3
         {
             try
             {
-                // Valida que los campos principales no estEn vacíos
                 if (string.IsNullOrWhiteSpace(txtCategoria.Text) || string.IsNullOrWhiteSpace(txtNombre.Text))
                 {
-                    MessageBox.Show("Por favor, complete los datos de la categoria.", "PVTA", 
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Complete los datos de la categoría.", "PVTA", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
-                // Crea el objeto modelo de Categoria
                 var categoria = new CategoriaModel
                 {
                     CategoriaID = Convert.ToInt32(txtCategoria.Text),
                     CategoriaNombre = txtNombre.Text.Trim(),
-                    Descripcion = txtDescripcion.Text.Trim(), // Asegúrate de tener este txt en tu diseño o ajústalo
-                    Activo = 1
+                    Descripcion = txtDescripcion.Text.Trim()
                 };
 
-                // Guarda la categoria principal
-                bool registrado;
-
-                if (!ExisteData)
+                var listaSub = new List<CategoriaSubModel>();
+                foreach (DataGridViewRow row in dgv.Rows)
                 {
-                    registrado = _controller.InsertarCategoria(categoria);
-                }
-                else
-                {
-                    registrado = _controller.ActualizaCategoria(categoria);
-                }
-
-
-                if (registrado)
-                {
-                    Buscar.BorrarSubcategoria(txtCategoria.Text);  // Borra las sub categorias
-
-                    // Guardar las subcategorias que estan en el DataGridView
-                    foreach (DataGridViewRow row in dgv.Rows)
+                    if (row.Cells[0].Value != null)
                     {
-                        var subCat = new CategoriaSubModel
+                        listaSub.Add(new CategoriaSubModel
                         {
-                            IDCATEGORIA = txtCategoria.Text.Trim(),
-                            SUBCATEGORIA = row.Cells[0].Value?.ToString(),
-                            NOMBRE = row.Cells[1].Value?.ToString(),
-                            ESTATUS = 1
-                        };
-
-                        _controller.InsertarSubCategoria(subCat);
+                            SUBCATEGORIA = row.Cells[0].Value.ToString().Trim(),
+                            NOMBRE = row.Cells[1].Value?.ToString().Trim()
+                        });
                     }
                 }
-                else
+
+                bool exito = _controller.GuardarCategoriaCompleta(categoria, listaSub, ExisteData);
+
+                if (exito)
                 {
-                    MessageBox.Show("No se pudo guardar la categoria.", "PVTA",
-                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Categoría y Subcategorías guardadas correctamente.", "PVTA",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    btnLimpiar.PerformClick();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ocurrio un error: {ex.Message}", "PVTA",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Error al guardar: {ex.Message}", "PVTA", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -315,14 +272,14 @@ namespace PS07C3
 
                 if (borrado)
                 {
-                    MessageBox.Show("Categoría desactivada correctamente.", "PVTA", 
+                    MessageBox.Show("Categoría desactivada correctamente.", "PVTA",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                     btnLimpiar.PerformClick();
                 }
                 else
                 {
-                    MessageBox.Show("No se pudo eliminar la categoria.", "PVTA", 
+                    MessageBox.Show("No se pudo eliminar la categoria.", "PVTA",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
@@ -391,21 +348,33 @@ namespace PS07C3
 
         private bool ValidarAntesDeAgregarLinea()
         {
-            if (!string.IsNullOrWhiteSpace(txtCategoria.Text))
+            if (string.IsNullOrWhiteSpace(txtSubcategoria.Text))
             {
-                if (!string.IsNullOrWhiteSpace(txtSubcategoria.Text))
+                MessageBox.Show("Ingrese el código o identificador de la subcategoría.", "PVTA",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtSubcategoria.Focus();
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtSubnombre.Text))
+            {
+                MessageBox.Show("Ingrese el nombre de la subcategoría.", "PVTA",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtSubnombre.Focus();
+                return false;
+            }
+
+            // Verificar que no se repita el código en el DataGridView
+            foreach (DataGridViewRow row in dgv.Rows)
+            {
+                if (row.Cells[0].Value?.ToString().Trim() == txtSubcategoria.Text.Trim())
                 {
-                    txtSubnombre.Text = Busco.BuscarSubCategoria(txtCategoria.Text, txtSubcategoria.Text, out bool found);
-
-                    if (!found)
-                    {
-                        MessageBox.Show($"Sub Categoria, no existe", "PVTA", 
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                        return false;
-                    }
+                    MessageBox.Show("Esta subcategoría ya está agregada en la lista.", "PVTA",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return false;
                 }
             }
+
             return true;
         }
 
@@ -413,21 +382,10 @@ namespace PS07C3
         {
             int cuantaSon = Convert.ToInt32(dgv.RowCount);
 
-            // If there are no rows, do nothing (avoid ArgumentNullException on CurrentRow)
-            if (cuantaSon == 0)
-                return;
-
             if (cuantaSon == 1)
-            {
                 dgv.Rows.RemoveAt(dgv.RowCount - 1);
-            }
             else
-            {
-                // CurrentRow should be non-null here because cuantaSon > 1,
-                // but guard anyway to be safe.
-                if (dgv.CurrentRow != null)
-                    dgv.Rows.Remove(dgv.CurrentRow);
-            }
+                dgv.Rows.Remove(dgv.CurrentRow);
         }
 
         private void LimpiarDetalle()
