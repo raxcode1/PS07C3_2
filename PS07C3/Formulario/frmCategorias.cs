@@ -117,12 +117,13 @@ namespace PS07C3
 
         private void txtSubcategoria_Leave(object sender, EventArgs e)
         {
-            if (!string.IsNullOrWhiteSpace(txtCategoria.Text))
+            if (!string.IsNullOrWhiteSpace(txtCategoria.Text) && !string.IsNullOrWhiteSpace(txtSubcategoria.Text))
             {
-                if (!string.IsNullOrWhiteSpace(txtSubcategoria.Text))
+                // Se ejecuta automáticamente al salir del campo
+                string nombreSub = Buscar.BuscarSubCategoria(txtCategoria.Text.Trim(), txtSubcategoria.Text.Trim(), out bool encontrada);
+                if (encontrada)
                 {
-                    txtSubnombre.Text = Buscar.BuscarSubCategoria(txtCategoria.Text, txtSubcategoria.Text, out bool found);
-
+                    txtSubnombre.Text = nombreSub;
                 }
             }
         }
@@ -334,6 +335,42 @@ namespace PS07C3
             }
         }
 
+        private void CompletarNombreSubcategoria()
+        {
+            // Verifica que ambos campos no estén vacíos antes de buscar
+            if (string.IsNullOrWhiteSpace(txtCategoria.Text))
+            {
+                MessageBox.Show("Seleccione o ingrese primero una categoría.", "PVTA",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtCategoria.Focus();
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtSubcategoria.Text))
+            {
+                MessageBox.Show("Ingrese el código de la subcategoría a buscar.", "PVTA",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtSubcategoria.Focus();
+                return;
+            }
+
+            // Llama al método existente en Busco.cs
+            string nombreSub = Buscar.BuscarSubCategoria(txtCategoria.Text.Trim(), txtSubcategoria.Text.Trim(), out bool encontrada);
+
+            if (encontrada)
+            {
+                txtSubnombre.Text = nombreSub;
+                txtSubnombre.Focus();
+            }
+            else
+            {
+                MessageBox.Show("No se encontró ninguna subcategoría con ese ID para la categoría actual.", "PVTA",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                txtSubnombre.Clear();
+                txtSubcategoria.Focus();
+            }
+        }
+
         private void AgregarLinea()
         {
             if (!ValidarAntesDeAgregarLinea())
@@ -378,6 +415,10 @@ namespace PS07C3
             return true;
         }
 
+        private void btnSubCategoria_Click(object sender, EventArgs e)
+        {
+            CompletarNombreSubcategoria();
+        }
         private void BorrarUnaLineaDgv()
         {
             int cuantaSon = Convert.ToInt32(dgv.RowCount);

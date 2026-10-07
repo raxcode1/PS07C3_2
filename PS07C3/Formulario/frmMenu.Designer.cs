@@ -47,15 +47,17 @@
             this.alimentosYBebidasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.consultaInventarioToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.consultaPorSucursalToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.categoriasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.timer1 = new System.Windows.Forms.Timer(this.components);
-            this.lblSucursal = new System.Windows.Forms.Label();
-            this.lblNombre = new System.Windows.Forms.Label();
+            this.Sucursal = new System.Windows.Forms.Label();
+            this.Nombre = new System.Windows.Forms.Label();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.lblFecha = new System.Windows.Forms.Label();
             this.lblHora = new System.Windows.Forms.Label();
             this.lblTitulo = new System.Windows.Forms.Label();
-            this.categoriasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.backgroundWorker1 = new System.ComponentModel.BackgroundWorker();
+            this.lblNombre = new System.Windows.Forms.Label();
+            this.lblSucursal = new System.Windows.Forms.Label();
             this.menuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
@@ -70,7 +72,7 @@
             this.inventarioToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(821, 33);
+            this.menuStrip1.Size = new System.Drawing.Size(821, 36);
             this.menuStrip1.TabIndex = 0;
             this.menuStrip1.Text = "menuStrip1";
             // 
@@ -83,7 +85,7 @@
             this.sucursalesAlmToolStripMenuItem,
             this.salirToolStripMenuItem});
             this.configuracionToolStripMenuItem.Name = "configuracionToolStripMenuItem";
-            this.configuracionToolStripMenuItem.Size = new System.Drawing.Size(139, 29);
+            this.configuracionToolStripMenuItem.Size = new System.Drawing.Size(139, 32);
             this.configuracionToolStripMenuItem.Text = "Configuracion";
             // 
             // usuarioToolStripMenuItem
@@ -126,37 +128,37 @@
             this.movimientosToolStripMenuItem,
             this.cajaToolStripMenuItem});
             this.puntoDeVentaToolStripMenuItem.Name = "puntoDeVentaToolStripMenuItem";
-            this.puntoDeVentaToolStripMenuItem.Size = new System.Drawing.Size(148, 29);
+            this.puntoDeVentaToolStripMenuItem.Size = new System.Drawing.Size(148, 32);
             this.puntoDeVentaToolStripMenuItem.Text = "Punto de venta";
             // 
             // aperturaDeCajaToolStripMenuItem
             // 
             this.aperturaDeCajaToolStripMenuItem.Name = "aperturaDeCajaToolStripMenuItem";
-            this.aperturaDeCajaToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
+            this.aperturaDeCajaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
             this.aperturaDeCajaToolStripMenuItem.Text = "Apertura de Caja";
             // 
             // cierreDeCajaToolStripMenuItem
             // 
             this.cierreDeCajaToolStripMenuItem.Name = "cierreDeCajaToolStripMenuItem";
-            this.cierreDeCajaToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
+            this.cierreDeCajaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
             this.cierreDeCajaToolStripMenuItem.Text = "Cierre de Caja";
             // 
             // reporteDeVentaToolStripMenuItem
             // 
             this.reporteDeVentaToolStripMenuItem.Name = "reporteDeVentaToolStripMenuItem";
-            this.reporteDeVentaToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
+            this.reporteDeVentaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
             this.reporteDeVentaToolStripMenuItem.Text = "Reporte de Venta";
             // 
             // movimientosToolStripMenuItem
             // 
             this.movimientosToolStripMenuItem.Name = "movimientosToolStripMenuItem";
-            this.movimientosToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
+            this.movimientosToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
             this.movimientosToolStripMenuItem.Text = "Movimientos";
             // 
             // cajaToolStripMenuItem
             // 
             this.cajaToolStripMenuItem.Name = "cajaToolStripMenuItem";
-            this.cajaToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
+            this.cajaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
             this.cajaToolStripMenuItem.Text = "Caja";
             // 
             // inventarioToolStripMenuItem
@@ -167,7 +169,7 @@
             this.consultaPorSucursalToolStripMenuItem,
             this.categoriasToolStripMenuItem});
             this.inventarioToolStripMenuItem.Name = "inventarioToolStripMenuItem";
-            this.inventarioToolStripMenuItem.Size = new System.Drawing.Size(107, 29);
+            this.inventarioToolStripMenuItem.Size = new System.Drawing.Size(107, 32);
             this.inventarioToolStripMenuItem.Text = "Inventario";
             // 
             // alimentosYBebidasToolStripMenuItem
@@ -188,24 +190,31 @@
             this.consultaPorSucursalToolStripMenuItem.Size = new System.Drawing.Size(284, 34);
             this.consultaPorSucursalToolStripMenuItem.Text = "Consulta Por Sucursal";
             // 
-            // lblSucursal
+            // categoriasToolStripMenuItem
             // 
-            this.lblSucursal.AutoSize = true;
-            this.lblSucursal.Location = new System.Drawing.Point(23, 415);
-            this.lblSucursal.Name = "lblSucursal";
-            this.lblSucursal.Size = new System.Drawing.Size(71, 20);
-            this.lblSucursal.TabIndex = 1;
-            this.lblSucursal.Text = "Sucursal";
+            this.categoriasToolStripMenuItem.Name = "categoriasToolStripMenuItem";
+            this.categoriasToolStripMenuItem.Size = new System.Drawing.Size(284, 34);
+            this.categoriasToolStripMenuItem.Text = "Categorias";
+            this.categoriasToolStripMenuItem.Click += new System.EventHandler(this.categoriasToolStripMenuItem_Click);
             // 
-            // lblNombre
+            // Sucursal
             // 
-            this.lblNombre.AutoSize = true;
-            this.lblNombre.Location = new System.Drawing.Point(23, 386);
-            this.lblNombre.Name = "lblNombre";
-            this.lblNombre.Size = new System.Drawing.Size(64, 20);
-            this.lblNombre.TabIndex = 2;
-            this.lblNombre.Text = "Usuario";
-            this.lblNombre.Click += new System.EventHandler(this.lblUsuario_Click);
+            this.Sucursal.AutoSize = true;
+            this.Sucursal.Location = new System.Drawing.Point(23, 415);
+            this.Sucursal.Name = "Sucursal";
+            this.Sucursal.Size = new System.Drawing.Size(71, 20);
+            this.Sucursal.TabIndex = 1;
+            this.Sucursal.Text = "Sucursal";
+            // 
+            // Nombre
+            // 
+            this.Nombre.AutoSize = true;
+            this.Nombre.Location = new System.Drawing.Point(23, 386);
+            this.Nombre.Name = "Nombre";
+            this.Nombre.Size = new System.Drawing.Size(64, 20);
+            this.Nombre.TabIndex = 2;
+            this.Nombre.Text = "Usuario";
+            this.Nombre.Click += new System.EventHandler(this.lblUsuario_Click);
             // 
             // pictureBox1
             // 
@@ -245,24 +254,37 @@
             this.lblTitulo.TabIndex = 6;
             this.lblTitulo.Text = "Mi Tienda Preferida";
             // 
-            // categoriasToolStripMenuItem
+            // lblNombre
             // 
-            this.categoriasToolStripMenuItem.Name = "categoriasToolStripMenuItem";
-            this.categoriasToolStripMenuItem.Size = new System.Drawing.Size(284, 34);
-            this.categoriasToolStripMenuItem.Text = "Categorias";
-            this.categoriasToolStripMenuItem.Click += new System.EventHandler(this.categoriasToolStripMenuItem_Click);
+            this.lblNombre.AutoSize = true;
+            this.lblNombre.Location = new System.Drawing.Point(93, 387);
+            this.lblNombre.Name = "lblNombre";
+            this.lblNombre.Size = new System.Drawing.Size(65, 20);
+            this.lblNombre.TabIndex = 7;
+            this.lblNombre.Text = "Nombre";
+            // 
+            // lblSucursal
+            // 
+            this.lblSucursal.AutoSize = true;
+            this.lblSucursal.Location = new System.Drawing.Point(101, 415);
+            this.lblSucursal.Name = "lblSucursal";
+            this.lblSucursal.Size = new System.Drawing.Size(71, 20);
+            this.lblSucursal.TabIndex = 8;
+            this.lblSucursal.Text = "Sucursal";
             // 
             // frmMenu
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(821, 460);
+            this.Controls.Add(this.lblSucursal);
+            this.Controls.Add(this.lblNombre);
             this.Controls.Add(this.lblTitulo);
             this.Controls.Add(this.lblHora);
             this.Controls.Add(this.lblFecha);
             this.Controls.Add(this.pictureBox1);
-            this.Controls.Add(this.lblNombre);
-            this.Controls.Add(this.lblSucursal);
+            this.Controls.Add(this.Nombre);
+            this.Controls.Add(this.Sucursal);
             this.Controls.Add(this.menuStrip1);
             this.MainMenuStrip = this.menuStrip1;
             this.Name = "frmMenu";
@@ -295,13 +317,15 @@
         private System.Windows.Forms.ToolStripMenuItem consultaInventarioToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem consultaPorSucursalToolStripMenuItem;
         private System.Windows.Forms.Timer timer1;
-        private System.Windows.Forms.Label lblSucursal;
-        private System.Windows.Forms.Label lblNombre;
+        private System.Windows.Forms.Label Sucursal;
+        private System.Windows.Forms.Label Nombre;
         private System.Windows.Forms.PictureBox pictureBox1;
         private System.Windows.Forms.Label lblFecha;
         private System.Windows.Forms.Label lblHora;
         private System.Windows.Forms.Label lblTitulo;
         private System.Windows.Forms.ToolStripMenuItem categoriasToolStripMenuItem;
         private System.ComponentModel.BackgroundWorker backgroundWorker1;
+        private System.Windows.Forms.Label lblNombre;
+        private System.Windows.Forms.Label lblSucursal;
     }
 }

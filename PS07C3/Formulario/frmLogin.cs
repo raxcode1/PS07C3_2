@@ -136,6 +136,7 @@ namespace PS07C3
                 if (infoEmpresa != null)
                 {
                     cnn.miRnc = infoEmpresa.Rnc;
+                    cnn.miRNCnombre = infoEmpresa.Cianombre;
                     cnn.miDireccion = infoEmpresa.Direction;
                     cnn.miTelefono = infoEmpresa.Telefono;
                     cnn.miCorreo = infoEmpresa.Correo;

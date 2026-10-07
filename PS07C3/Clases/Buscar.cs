@@ -47,7 +47,6 @@ namespace PS07C3
         {
             found = false;
             string nombreSubCategoria = string.Empty;
-
             string query = @"SELECT NOMBRE 
                        FROM Categorias_Sub 
                       WHERE IDCATEGORIA = @IDCATEGORIA 

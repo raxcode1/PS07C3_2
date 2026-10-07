@@ -46,8 +46,8 @@ namespace PS07C3
                     // Use the same table and column names used elsewhere in the project (Categorias_Sub)
                     // Compare trimmed and lower-cased values to avoid mismatches due to spaces or case.
                     string _Query = "SELECT NOMBRE FROM Categorias_Sub " +
-                                    "WHERE LOWER(LTRIM(RTRIM(CAST(IDCATEGORIA AS VARCHAR(50))))) = @Categoria " +
-                                    "AND LOWER(LTRIM(RTRIM(SUBCATEGORIA))) = @Subcategoria";
+                                    "WHERE LOWER(LTRIM(RTRIM(CAST(IDCATEGORIA AS VARCHAR(50))))) = @CATEGORIA " +
+                                    "AND LOWER(LTRIM(RTRIM(SUBCATEGORIA))) = @SUBCATEGORIA";
 
                     using (SqlCommand cmd = new SqlCommand(_Query, cnx))
                     {
@@ -55,8 +55,8 @@ namespace PS07C3
                         var catParam = (categoria ?? string.Empty).Trim().ToLower();
                         var subParam = (subcategoria ?? string.Empty).Trim().ToLower();
 
-                        cmd.Parameters.AddWithValue("@Categoria", catParam);
-                        cmd.Parameters.AddWithValue("@Subcategoria", subParam);
+                        cmd.Parameters.AddWithValue("@CATEGORIA", catParam);
+                        cmd.Parameters.AddWithValue("@SUBCATEGORIA", subParam);
 
                         using (SqlDataReader rdr = cmd.ExecuteReader())
                         {

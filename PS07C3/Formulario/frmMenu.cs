@@ -30,9 +30,16 @@ namespace PS07C3
             this.KeyPreview = true; // activa las teclas de funcion
             timer1.Enabled = true; // activa el relog
 
-            lblTitulo.Text = cnn.miRNCnombre;
+            // Show company title, user name and sucursal on the menu
+            lblTitulo.Text = string.IsNullOrWhiteSpace(cnn.miRNCnombre) ? "Mi Tienda Preferida" : cnn.miRNCnombre;
             lblNombre.Text = cnn.miNombre;
             lblSucursal.Text = cnn.miSucursal;
+
+            // Also include sucursal in the title if available
+            if (!string.IsNullOrWhiteSpace(cnn.miSucursal))
+            {
+                lblTitulo.Text = lblTitulo.Text + " - Tienda " + cnn.miSucursal;
+            }
 
             AplicarPermiso(cnn.miUsuario);
         }
