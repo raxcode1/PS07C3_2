@@ -132,6 +132,10 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Clases\GrantAccess.sql" />
+    <Content Include="s\Guion_Prioritario_Explicacion_Proyecto_5min_es.txt" />
+    <Content Include="s\Guion_Teleprompter_5min_es.txt" />
+    <Content Include="s\Guion_Teleprompter_Detallado_5min_es.txt" />
+    <Content Include="s\Guion_Teleprompter_Lectura_5min_es.txt" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

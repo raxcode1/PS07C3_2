@@ -56,17 +56,35 @@ namespace PS07C3
 
         private void AplicaPermisoMenuItem(ToolStripMenuItem menuItem, DataTable permisos)
         {
-            DataRow[] filas = permisos.Select("OpcionMenu='");
-
-            if(filas.Length > 0)
+            // If permisos table is not available or missing expected columns,
+            // do not change the menu item's Enabled state (keep designer/default).
+            if (permisos == null || !permisos.Columns.Contains("OpcionMenu") || !permisos.Columns.Contains("Habilitado"))
             {
-                menuItem.Enabled = Convert.ToBoolean(filas[0]["Habilitado"]);
+                // nothing to do here; leave menuItem.Enabled as configured in designer
+            }
+            else
+            {
+                string value = menuItem.Name ?? "";
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    // Escape single quotes by doubling them for DataTable expressions
+                    string escaped = value.Replace("'", "''");
+                    string filter = $"OpcionMenu='{escaped}'";
+
+                    DataRow[] filas = permisos.Select(filter);
+                    if (filas.Length > 0)
+                    {
+                        // Set Enabled only when an explicit permission row exists
+                        menuItem.Enabled = Convert.ToBoolean(filas[0]["Habilitado"]);
+                    }
+                    // If no matching permission row is found, leave menuItem.Enabled unchanged
+                }
+                // If the menu item has no Name, leave its Enabled state unchanged
             }
 
             // aplica recursivamente a los submenus
-
             foreach (ToolStripMenuItem subItem in menuItem.DropDownItems.OfType<ToolStripMenuItem>())
-            { 
+            {
                 AplicaPermisoMenuItem(subItem, permisos);
             }
         }
@@ -81,7 +99,8 @@ namespace PS07C3
 
         private DataTable ObtenerPermisos(string _usuario)
         {
-            string sq = @"SELECT OpcioMenu, Habilitado FROM UsuarioPermisos WHERE USERS = @USUARIO";
+            // Ensure returned column names match the code expectations (OpcionMenu, Habilitado)
+            string sq = @"SELECT OpcionMenu, Habilitado FROM UsuarioPermisos WHERE USERS = @USUARIO";
 
             using (SqlConnection cn = new SqlConnection(cnn.db))
             using (SqlCommand cmd = new SqlCommand(sq, cn))
