@@ -72,7 +72,7 @@
             this.inventarioToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(821, 36);
+            this.menuStrip1.Size = new System.Drawing.Size(821, 33);
             this.menuStrip1.TabIndex = 0;
             this.menuStrip1.Text = "menuStrip1";
             // 
@@ -85,7 +85,7 @@
             this.sucursalesAlmToolStripMenuItem,
             this.salirToolStripMenuItem});
             this.configuracionToolStripMenuItem.Name = "configuracionToolStripMenuItem";
-            this.configuracionToolStripMenuItem.Size = new System.Drawing.Size(139, 32);
+            this.configuracionToolStripMenuItem.Size = new System.Drawing.Size(139, 29);
             this.configuracionToolStripMenuItem.Text = "Configuracion";
             // 
             // usuarioToolStripMenuItem
@@ -128,37 +128,37 @@
             this.movimientosToolStripMenuItem,
             this.cajaToolStripMenuItem});
             this.puntoDeVentaToolStripMenuItem.Name = "puntoDeVentaToolStripMenuItem";
-            this.puntoDeVentaToolStripMenuItem.Size = new System.Drawing.Size(148, 32);
+            this.puntoDeVentaToolStripMenuItem.Size = new System.Drawing.Size(148, 29);
             this.puntoDeVentaToolStripMenuItem.Text = "Punto de venta";
             // 
             // aperturaDeCajaToolStripMenuItem
             // 
             this.aperturaDeCajaToolStripMenuItem.Name = "aperturaDeCajaToolStripMenuItem";
-            this.aperturaDeCajaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.aperturaDeCajaToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
             this.aperturaDeCajaToolStripMenuItem.Text = "Apertura de Caja";
             // 
             // cierreDeCajaToolStripMenuItem
             // 
             this.cierreDeCajaToolStripMenuItem.Name = "cierreDeCajaToolStripMenuItem";
-            this.cierreDeCajaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.cierreDeCajaToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
             this.cierreDeCajaToolStripMenuItem.Text = "Cierre de Caja";
             // 
             // reporteDeVentaToolStripMenuItem
             // 
             this.reporteDeVentaToolStripMenuItem.Name = "reporteDeVentaToolStripMenuItem";
-            this.reporteDeVentaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.reporteDeVentaToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
             this.reporteDeVentaToolStripMenuItem.Text = "Reporte de Venta";
             // 
             // movimientosToolStripMenuItem
             // 
             this.movimientosToolStripMenuItem.Name = "movimientosToolStripMenuItem";
-            this.movimientosToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.movimientosToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
             this.movimientosToolStripMenuItem.Text = "Movimientos";
             // 
             // cajaToolStripMenuItem
             // 
             this.cajaToolStripMenuItem.Name = "cajaToolStripMenuItem";
-            this.cajaToolStripMenuItem.Size = new System.Drawing.Size(270, 34);
+            this.cajaToolStripMenuItem.Size = new System.Drawing.Size(250, 34);
             this.cajaToolStripMenuItem.Text = "Caja";
             // 
             // inventarioToolStripMenuItem
@@ -169,7 +169,7 @@
             this.consultaPorSucursalToolStripMenuItem,
             this.categoriasToolStripMenuItem});
             this.inventarioToolStripMenuItem.Name = "inventarioToolStripMenuItem";
-            this.inventarioToolStripMenuItem.Size = new System.Drawing.Size(107, 32);
+            this.inventarioToolStripMenuItem.Size = new System.Drawing.Size(107, 29);
             this.inventarioToolStripMenuItem.Text = "Inventario";
             // 
             // alimentosYBebidasToolStripMenuItem
@@ -248,7 +248,7 @@
             // 
             this.lblTitulo.AutoSize = true;
             this.lblTitulo.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTitulo.Location = new System.Drawing.Point(591, 382);
+            this.lblTitulo.Location = new System.Drawing.Point(434, 383);
             this.lblTitulo.Name = "lblTitulo";
             this.lblTitulo.Size = new System.Drawing.Size(201, 25);
             this.lblTitulo.TabIndex = 6;
