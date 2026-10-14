@@ -54,6 +54,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Controller\ArticuloController.cs" />
+    <Compile Include="Modelo\Articulo.cs" />
     <Compile Include="Clases\Buscar.cs" />
     <Compile Include="Clases\Busco.cs" />
     <Compile Include="Formulario\frmProductos.cs">
@@ -68,6 +70,7 @@
     <Compile Include="Clases\Txt.cs" />
     <Compile Include="Controller\CategoriasController.cs" />
     <Compile Include="Data\LoginController.cs" />
+    <Compile Include="Modelo\IArticulos.cs" />
     <Compile Include="Modelo\LoginModel.cs" />
     <Compile Include="Formulario\frmCajas.cs">
       <SubType>Form</SubType>
