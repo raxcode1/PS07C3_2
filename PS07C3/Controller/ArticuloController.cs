@@ -8,19 +8,19 @@ namespace PS07C3.Controller
 {
     public class ArticuloController
     {
-        private readonly ArticuloRepository _repository;
         private readonly IArticuloView _view;
+        private readonly ArticuloRepository _repositorio;
 
         public ArticuloController(IArticuloView view)
         {
             _view = view;
-            _repository = new ArticuloRepository();
+            _repositorio = new ArticuloRepository();
         }
 
         public void EjecutarBusqueda(string buscar)
         {
             // Buscar los articulos principales
-            List<Articulo> articulos = _repository.BuscarTodos(buscar);
+            List<Articulo> articulos = _repositorio.BuscarTodos(buscar);
             _view.MostrarArticulos(articulos);
 
             // Si hay resultados, buscar dependencias usando el primer elemento
@@ -35,13 +35,34 @@ namespace PS07C3.Controller
             }
         }
 
-        private void CargarDetallesArticulo(string id)
+        public void CargarDetallesArticulo(string articuloId)
         {
-            var existencias = _repository.ObtenerExistencias(id);
-            var ofertas = _repository.ObtenerOfertas(id);
+            List<SucursalStock> existencias = _repositorio.ObtenerExistencias(articuloId);
+            List<Oferta> ofertas = _repositorio.ObtenerOfertas(articuloId);
 
             _view.MostrarExistencias(existencias);
             _view.MostrarOfertas(ofertas);
         }
+
+        public void BuscarUnArticulo(string articuloId)
+        {
+            // Buscamos el articulo individual desde el repositorio
+
+            Articulo articulo = _repositorio.ObtenerUnArticulo(articuloId);
+
+            // Si se encuentra, se manda directamente a la vista
+            if (articulo != null)
+            
+            {
+                _view.MostrarUnArticulo(articulo);
+            }
+            else
+            {
+                _view.LimpiarFormulario();
+                _view.LimpiarDetalles();
+            }
+
+
+        } 
     }
 }

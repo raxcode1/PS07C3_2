@@ -19,6 +19,13 @@ namespace PS07C3
         public double PrecioE { get; set; }
         public string CategoriaNombre { get; set; }
         public double Stock { get; set; }
+
+        public string Suplidor { get; set; }
+        public string NombreEmpresa { get; set; }
+        public string Barcode { get; set; }
+        public int Reorden { get; set; }
+        public double Impuesto { get; set; }
+        public byte[] Foto { get; set; }
     }
 
     public class SucursalStock
@@ -159,6 +166,51 @@ namespace PS07C3
             }
 
             return lista;
+        }
+
+        public Articulo ObtenerUnArticulo(string idArticulo)
+        {
+            string query = @"SELECT A.IDPRODUCTO, A.DESCRIPCION, A.COSTO, A.PRECIOA, A.PRECIOB,
+                                    A.PRECIOC, A.PRECIOD, A.PRECIOE, A.IMPUESTO, A.STOCK, A.BARCODE,
+                                    A.FOTO, A.REORDEN, A.SUPLIDOR, B.NOMBREEMPRESA
+                               FROM PRODUCTOS A
+                             LEFT JOIN PROVEEDORES B ON A.SUPLIDOR = B.IDPROVEEDOR
+                                 WHERE A.IDPRODUCTO = @A1
+                                    AND A.ESTATUS = 1";
+
+            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            {
+                cxn.Open();
+                using (SqlCommand cmd = new SqlCommand(query, cxn))
+                { 
+                    cmd.Parameters.AddWithValue("@A1", idArticulo);
+                    using (SqlDataReader rcd = cmd.ExecuteReader())
+                    {
+                        if (rcd.Read())
+                        {
+                            return new Articulo
+                            {
+                                IdProducto = rcd["IDPRODUCTO"].ToString(),
+                                Descripcion = rcd["DESCRIPCION"].ToString(),
+                                Suplidor = rcd["SUPLIDOR"].ToString(),
+                                NombreEmpresa = rcd["NOMBREEMPRESA"].ToString(),
+                                Costo = Convert.ToDouble(rcd["COSTO"]),
+                                Impuesto = Convert.ToDouble(rcd["IMPUESTO"]),
+                                Barcode = rcd["BARCODE"].ToString(),
+                                Reorden = Convert.ToInt32(rcd["REORDEN"]),
+                                PrecioA = Convert.ToDouble(rcd["PRECIOA"]),
+                                PrecioB = Convert.ToDouble(rcd["PRECIOB"]),
+                                PrecioC = Convert.ToDouble(rcd["PREIOC"]),
+                                PrecioD = Convert.ToDouble(rcd["PRECIOD"]),
+                                PrecioE = Convert.ToDouble(rcd["PRECIOE"]),
+                                Stock = Convert.ToDouble(rcd["STOCK"]),
+                                Foto = rcd["FOTO"] == DBNull.Value ? null : (byte[])rcd["FOTO"]
+                            };
+                        }
+                    }
+                }
+            }
+            return null;
         }
     }
 }

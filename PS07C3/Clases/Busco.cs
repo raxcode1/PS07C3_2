@@ -12,21 +12,21 @@ namespace PS07C3
         public static string BuscaUltimoNumero(string _nmID)
         {
             using (SqlConnection cnx = new SqlConnection(cnn.db))
-
             {
                 cnx.Open();
                 string _Query = "SELECT CONTADOR + 1 AS ULTIMO FROM CONTADORES WHERE NMID = @NMID";
 
-                SqlCommand cmd = new SqlCommand(_Query, cnx);
-                cmd.Parameters.AddWithValue("@NMID", _nmID);
-                SqlDataReader rdr = cmd.ExecuteReader();
-
-                if (rdr.Read())
-                { 
-                return rdr["ULTIMO"].ToString();
+                using (SqlCommand cmdBusca = new SqlCommand(_Query, cnx))
+                {
+                    cmdBusca.Parameters.AddWithValue("@NMID", _nmID);
+                    using (SqlDataReader rdr = cmdBusca.ExecuteReader())
+                    {
+                        if (rdr.Read())
+                        {
+                            return rdr["ULTIMO"].ToString();
+                        }
+                    }
                 }
-
-
             }
 
             return null;
@@ -49,16 +49,16 @@ namespace PS07C3
                                     "WHERE LOWER(LTRIM(RTRIM(CAST(IDCATEGORIA AS VARCHAR(50))))) = @CATEGORIA " +
                                     "AND LOWER(LTRIM(RTRIM(SUBCATEGORIA))) = @SUBCATEGORIA";
 
-                    using (SqlCommand cmd = new SqlCommand(_Query, cnx))
+                    using (SqlCommand cmdSub = new SqlCommand(_Query, cnx))
                     {
                         // Prepare safe comparison values
                         var catParam = (categoria ?? string.Empty).Trim().ToLower();
                         var subParam = (subcategoria ?? string.Empty).Trim().ToLower();
 
-                        cmd.Parameters.AddWithValue("@CATEGORIA", catParam);
-                        cmd.Parameters.AddWithValue("@SUBCATEGORIA", subParam);
+                        cmdSub.Parameters.AddWithValue("@CATEGORIA", catParam);
+                        cmdSub.Parameters.AddWithValue("@SUBCATEGORIA", subParam);
 
-                        using (SqlDataReader rdr = cmd.ExecuteReader())
+                        using (SqlDataReader rdr = cmdSub.ExecuteReader())
                         {
                             if (rdr.Read())
                             {

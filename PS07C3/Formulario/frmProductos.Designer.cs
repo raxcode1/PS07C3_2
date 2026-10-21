@@ -446,6 +446,9 @@
             this.txtSubcategoria.Name = "txtSubcategoria";
             this.txtSubcategoria.Size = new System.Drawing.Size(162, 39);
             this.txtSubcategoria.TabIndex = 126;
+            this.txtSubcategoria.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtSubcategoria_KeyDown);
+            this.txtSubcategoria.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtSubcategoria_KeyPress);
+            this.txtSubcategoria.Leave += new System.EventHandler(this.txtSubcategoria_Leave);
             // 
             // label32
             // 
@@ -489,6 +492,9 @@
             this.txtCategoria.Name = "txtCategoria";
             this.txtCategoria.Size = new System.Drawing.Size(162, 39);
             this.txtCategoria.TabIndex = 122;
+            this.txtCategoria.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtCategoria_KeyDown);
+            this.txtCategoria.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtCategoria_KeyPress);
+            this.txtCategoria.Leave += new System.EventHandler(this.txtCategoria_Leave);
             // 
             // label30
             // 
@@ -523,6 +529,7 @@
             this.btnSuplidor.TabIndex = 119;
             this.btnSuplidor.Text = "...";
             this.btnSuplidor.UseVisualStyleBackColor = true;
+            this.btnSuplidor.Click += new System.EventHandler(this.btnSuplidor_Click);
             // 
             // txtSuplidor
             // 
@@ -532,6 +539,9 @@
             this.txtSuplidor.Name = "txtSuplidor";
             this.txtSuplidor.Size = new System.Drawing.Size(162, 39);
             this.txtSuplidor.TabIndex = 118;
+            this.txtSuplidor.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtSuplidor_KeyDown);
+            this.txtSuplidor.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtSuplidor_KeyPress);
+            this.txtSuplidor.Leave += new System.EventHandler(this.txtSuplidor_Leave);
             // 
             // label28
             // 
@@ -599,6 +609,8 @@
             this.txtCantidad.Name = "txtCantidad";
             this.txtCantidad.Size = new System.Drawing.Size(224, 39);
             this.txtCantidad.TabIndex = 108;
+            this.txtCantidad.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtCantidad_KeyPress);
+            this.txtCantidad.Leave += new System.EventHandler(this.txtCantidad_Leave);
             // 
             // txtSucursal
             // 
@@ -608,6 +620,9 @@
             this.txtSucursal.Name = "txtSucursal";
             this.txtSucursal.Size = new System.Drawing.Size(180, 39);
             this.txtSucursal.TabIndex = 107;
+            this.txtSucursal.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtSucursal_KeyDown);
+            this.txtSucursal.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtSucursal_KeyPress);
+            this.txtSucursal.Leave += new System.EventHandler(this.txtSucursal_Leave);
             // 
             // label18
             // 
@@ -732,6 +747,8 @@
             this.txtReorden.Name = "txtReorden";
             this.txtReorden.Size = new System.Drawing.Size(242, 39);
             this.txtReorden.TabIndex = 92;
+            this.txtReorden.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtReorden_KeyPress);
+            this.txtReorden.Leave += new System.EventHandler(this.txtReorden_Leave);
             // 
             // txtBarCode
             // 
@@ -741,6 +758,7 @@
             this.txtBarCode.Name = "txtBarCode";
             this.txtBarCode.Size = new System.Drawing.Size(242, 39);
             this.txtBarCode.TabIndex = 91;
+            this.txtBarCode.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtBarCode_KeyPress);
             // 
             // txtPorciento
             // 
@@ -750,6 +768,8 @@
             this.txtPorciento.Name = "txtPorciento";
             this.txtPorciento.Size = new System.Drawing.Size(242, 39);
             this.txtPorciento.TabIndex = 90;
+            this.txtPorciento.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtPorciento_KeyDown);
+            this.txtPorciento.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtPorciento_KeyPress);
             // 
             // txtPrecioE
             // 
@@ -759,6 +779,8 @@
             this.txtPrecioE.Name = "txtPrecioE";
             this.txtPrecioE.Size = new System.Drawing.Size(242, 39);
             this.txtPrecioE.TabIndex = 89;
+            this.txtPrecioE.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtPrecioE_KeyPress);
+            this.txtPrecioE.Leave += new System.EventHandler(this.txtPrecioE_Leave);
             // 
             // txtPrecioD
             // 
@@ -768,6 +790,8 @@
             this.txtPrecioD.Name = "txtPrecioD";
             this.txtPrecioD.Size = new System.Drawing.Size(242, 39);
             this.txtPrecioD.TabIndex = 88;
+            this.txtPrecioD.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtPrecioD_KeyPress);
+            this.txtPrecioD.Leave += new System.EventHandler(this.txtPrecioD_Leave);
             // 
             // txtPrecioC
             // 
@@ -777,6 +801,8 @@
             this.txtPrecioC.Name = "txtPrecioC";
             this.txtPrecioC.Size = new System.Drawing.Size(242, 39);
             this.txtPrecioC.TabIndex = 87;
+            this.txtPrecioC.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtPrecioC_KeyPress);
+            this.txtPrecioC.Leave += new System.EventHandler(this.txtPrecioC_Leave);
             // 
             // txtPrecioB
             // 
@@ -786,6 +812,8 @@
             this.txtPrecioB.Name = "txtPrecioB";
             this.txtPrecioB.Size = new System.Drawing.Size(242, 39);
             this.txtPrecioB.TabIndex = 86;
+            this.txtPrecioB.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtPrecioB_KeyPress);
+            this.txtPrecioB.Leave += new System.EventHandler(this.txtPrecioB_Leave);
             // 
             // txtPrecioA
             // 
@@ -795,6 +823,8 @@
             this.txtPrecioA.Name = "txtPrecioA";
             this.txtPrecioA.Size = new System.Drawing.Size(242, 39);
             this.txtPrecioA.TabIndex = 85;
+            this.txtPrecioA.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtPrecioA_KeyPress);
+            this.txtPrecioA.Leave += new System.EventHandler(this.txtPrecioA_Leave);
             // 
             // txtCosto
             // 
@@ -804,6 +834,8 @@
             this.txtCosto.Name = "txtCosto";
             this.txtCosto.Size = new System.Drawing.Size(242, 39);
             this.txtCosto.TabIndex = 84;
+            this.txtCosto.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtCosto_KeyDown);
+            this.txtCosto.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtCosto_KeyPress);
             // 
             // txtNombre
             // 
@@ -813,6 +845,7 @@
             this.txtNombre.Name = "txtNombre";
             this.txtNombre.Size = new System.Drawing.Size(494, 39);
             this.txtNombre.TabIndex = 83;
+            this.txtNombre.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtNombre_KeyPress);
             // 
             // txtArticulo
             // 
@@ -822,6 +855,9 @@
             this.txtArticulo.Name = "txtArticulo";
             this.txtArticulo.Size = new System.Drawing.Size(180, 39);
             this.txtArticulo.TabIndex = 82;
+            this.txtArticulo.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtArticulo_KeyDown);
+            this.txtArticulo.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtArticulo_KeyPress);
+            this.txtArticulo.Leave += new System.EventHandler(this.txtArticulo_Leave);
             // 
             // label11
             // 

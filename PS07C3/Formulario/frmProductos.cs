@@ -1,4 +1,5 @@
 ﻿using iTextSharp.text.pdf;
+using PS07C3;
 using PS07C3.Controller;
 using System;
 using System.Collections.Generic;
@@ -6,13 +7,14 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace PS07C3
 {
-    public partial class frmProductos : Form
+    public partial class frmProductos : Form, IArticuloView
     {
         // Instancia del controlador
         private readonly ArticuloController _controller;
@@ -38,17 +40,29 @@ namespace PS07C3
             ExisteData = false;
 
             txtArticulo.Text = Busco.BuscaUltimoNumero("4");      // Busca el siguiente codigo de articulo
-            picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);  // coloca la imagen segun la ruta que esta en la clase
+            // Use the configured default image path from cnn.rutaImagen
+            picProducto.Image = Image.FromFile(cnn.rutaImagen);  // coloca la imagen segun la ruta que esta en la clase
 
             txtAltura.Text = "40";  // coloca la altura maxima de las barras 
             txtCopia.Text = "2";    // cantidad de copias a imprimir
 
             MostrarCodigoBarra(txtArticulo.Text, txtAltura.Text);     // Muestra el codigo de barra
+
         }
 
         private void frmProductos_KeyDown(object sender, KeyEventArgs e)
         {
 
+        }
+
+        private void frmProductos_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // If user presses Enter on the form, run the same search action as the textbox
+            if (e.KeyChar == (char)Keys.Enter)
+            {
+                e.Handled = true;
+                _controller.EjecutarBusqueda(txtBuscar.Text.Trim());
+            }
         }
 
         private void txtBuscar_KeyPress(object sender, KeyPressEventArgs e)
@@ -412,4 +426,239 @@ namespace PS07C3
             this.dgvArt.ColumnHeadersDefaultCellStyle.BackColor = Color.CornflowerBlue;
             this.dgvArt.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
         }
+
+        public void MostrarUnArticulo(Articulo prod)
+        {
+            txtArticulo.Text = prod.IdProducto;
+            txtNombre.Text = prod.Descripcion;
+            txtSuplidor.Text = prod.Suplidor;
+            lblSuplidor.Text = prod.NombreEmpresa;
+            txtCosto.Text = prod.Costo.ToString();
+            txtPorciento.Text = prod.Impuesto.ToString();
+            txtBarCode.Text = prod.Barcode;
+            txtReorden.Text = prod.Reorden.ToString();
+            txtPrecioA.Text = prod.PrecioA.ToString();
+            txtPrecioB.Text = prod.PrecioB.ToString();
+            txtPrecioC.Text = prod.PrecioC.ToString();
+            txtPrecioD.Text = prod.PrecioD.ToString();
+            txtPrecioE.Text = prod.PrecioE.ToString();
+            lblExistencia.Text = prod.Stock.ToString();
+
+            if (prod.Foto != null && prod.Foto.Length > 0)
+            {
+                try
+                { 
+                    picProducto.Image = ConvertImage.ByteArrayToImage(prod.Foto);
+                }
+                catch
+                {
+                    if (picProducto.Image == null)
+                        picProducto.Image = Image.FromFile(ruta.ImagenPorDefinicion);
+                }
+            }
+            else
+            {
+                if (picProducto.Image == null)
+                    picProducto.Image = Image.FromFile(ruta.ImagenPorDefinicion);
+            }
+        }
+
+        private void txtPrecioA_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            // SOloNumerosConDecimal en los precios
+            Txt.SoloNumerosConDecimal(e, txtPrecioA, txtPrecioB);
+        }
+
+        private void txtPrecioA_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtPrecioA);
+        }
+
+        private void txtPrecioB_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.SoloNumerosConDecimal(e, txtPrecioC, txtPrecioB);
+        }
+
+        private void txtPrecioB_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtPrecioB);
+        }
+
+        private void txtPrecioC_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.SoloNumerosConDecimal(e, txtPrecioD, txtPrecioC);
+        }
+
+        private void txtPrecioC_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtPrecioC);
+        }
+
+        private void txtPrecioD_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.SoloNumerosConDecimal(e, txtPrecioE, txtPrecioD);
+        }
+
+        private void txtPrecioD_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtPrecioD);
+        }
+
+        private void txtPrecioE_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.SoloNumerosConDecimal(e, txtCategoria, txtPrecioA);
+        }
+
+        private void txtPrecioE_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtPrecioE);
+        }
+
+        private void txtCosto_KeyPress(object sender, KeyPressEventArgs e)
+        {
+
+        }
+
+        private void txtCosto_KeyDown(object sender, KeyEventArgs e)
+        {
+
+        }
+
+        private void txtPorciento_KeyPress(object sender, KeyPressEventArgs e)
+        {
+
+        }
+
+        private void txtPorciento_KeyDown(object sender, KeyEventArgs e)
+        {
+
+        }
+
+        private void txtCategoria_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtSubcategoria, txtCategoria);
+        }
+
+        private void txtCategoria_KeyDown(object sender, KeyEventArgs e)
+        {
+
+        }
+
+        private void txtCategoria_Leave(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtSubcategoria_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtSucursal, txtSubcategoria);
+        }
+
+        private void txtSubcategoria_KeyDown(object sender, KeyEventArgs e)
+        {
+
+        }
+
+        private void txtSubcategoria_Leave(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtSucursal_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtCantidad, txtSucursal);
+        }
+
+        private void txtSucursal_KeyDown(object sender, KeyEventArgs e)
+        {
+
+        }
+
+        private void txtSucursal_Leave(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtCantidad_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, btnInserta, txtCantidad);
+        }
+
+        private void txtCantidad_Leave(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtArticulo_KeyDown(object sender, KeyEventArgs e)
+        {
+            btnArticulo.PerformClick();
+
+        }
+
+        private void txtNombre_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtSuplidor, txtNombre);
+        }
+
+        private void txtSuplidor_KeyDown(object sender, KeyEventArgs e)
+        {
+
+        }
+
+        private void txtSuplidor_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtCosto, txtSuplidor);
+        }
+
+        private void txtSuplidor_Leave(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtBarCode_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtNombre, txtArticulo);
+        }
+
+        private void txtReorden_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtPrecioA, txtReorden);
+        }
+
+        private void txtReorden_Leave(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtArticulo_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtNombre, txtArticulo);
+        }
+
+        private void txtArticulo_Leave(object sender, EventArgs e)
+        {
+            // Limpiamos espacios y validamos que no este  vacio
+            string codigoArticulo = txtArticulo.Text.Trim();
+
+            if (codigoArticulo != string.Empty)
+            {
+                // Limpiamos al metodo del controlador pasandole el codigo
+
+                _controller.BuscarUnArticulo(codigoArticulo);
+                ExisteData = true;
+            }
+        }
+
+        private void btnSuplidor_Click(object sender, EventArgs e)
+        {
+            frmVENSUPLIDOR frm = new frmVENSUPLIDOR();
+            frm.ShowDialog();
+
+            if (frm.EData)
+            {
+                txtSuplidor.Text = frm.var1;
+                lblSuplidor.Text = frm.var2;
+            }
+        }
+    }
 }
