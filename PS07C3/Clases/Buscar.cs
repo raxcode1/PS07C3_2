@@ -137,11 +137,11 @@ namespace PS07C3
 
         public static string SubCategorias_Especifica(string _categoria, string _subcategoria, string _especifica)
         {
-            string _query = @"SELECT NOMBRE
-                                FROM CATEGORIAS_SUB
-                               WHERE IDCategoria = @A1
-                                 AND SUBCATEGORIA = @A2
-                                 AND ESPECIFICA = @A3";
+            string _query = @"SELECT NOMBRE 
+                        FROM CATEGORIAS_SUB_ESPECIFICA 
+                        WHERE IDCategoria = @A1 
+                          AND SUBCATEGORIA = @A2 
+                          AND ESPECIFICA = @A3";
 
             using (SqlConnection cnx = new SqlConnection(cnn.db))
             {
@@ -157,6 +157,7 @@ namespace PS07C3
                     return rs["NOMBRE"].ToString();
                 }
             }
+
             return null;
         }
 
@@ -192,6 +193,22 @@ namespace PS07C3
                 cx.Open();
 
                 SqlCommand cmd = new SqlCommand(query, cx);
+                cmd.Parameters.AddWithValue("@A1", _id);
+                cmd.Parameters.AddWithValue("@A2", _secuencia);
+                cmd.ExecuteNonQuery();
+                cmd.Dispose();
+            }
+        }
+
+        public static void ActualizaSecuenciaInventario(string _id, string _secuencia)
+        {
+            string query = @"UPDATE SECUENCIAS SET CONTADOR = @A2 WHERE ID = @A1";
+
+            using (SqlConnection con = new SqlConnection(cnn.db))
+            {
+                con.Open();
+
+                SqlCommand cmd = new SqlCommand(query, con);
                 cmd.Parameters.AddWithValue("@A1", _id);
                 cmd.Parameters.AddWithValue("@A2", _secuencia);
                 cmd.ExecuteNonQuery();

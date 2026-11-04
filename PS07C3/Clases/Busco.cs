@@ -77,5 +77,31 @@ namespace PS07C3
             return string.Empty;
         }
 
+        public static string SubCategorias_Especifica(string _categoria, string _subcategoria, string _especifica)
+        {
+            string _query = @"SELECT NOMBRE 
+                        FROM CATEGORIAS_SUB_ESPECIFICA 
+                        WHERE IDCategoria = @A1 
+                          AND SUBCATEGORIA = @A2 
+                          AND ESPECIFICA = @A3";
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            {
+                SqlCommand cmd = new SqlCommand(_query, cnx);
+                cnx.Open();
+                cmd.Parameters.AddWithValue("@A1", _categoria);
+                cmd.Parameters.AddWithValue("@A2", _subcategoria);
+                cmd.Parameters.AddWithValue("@A3", _especifica);
+                SqlDataReader rs = cmd.ExecuteReader();
+
+                if (rs.Read())
+                {
+                    return rs["NOMBRE"].ToString();
+                }
+            }
+
+            return null;
+        }
+
     }
 }
