@@ -1,8 +1,8 @@
-﻿using System;
+using PS07C3;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
-using System.Data.SqlClient;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
@@ -10,9 +10,10 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static PLUNES.Estilo;
 using static PS07C3.Estilo;
 
-namespace PS07C3
+namespace PLUNES
 {
     public partial class frmVENSUPLIDOR : Form
     {
@@ -32,26 +33,19 @@ namespace PS07C3
         [DllImport("user32.dll")]
         public static extern void SendMessage(IntPtr hWnd, int wMsg, int wParam, int lParam);
 
+
         public string var1;
         public string var2;
         public bool EData;
 
-
         private void frmVENSUPLIDOR_Load(object sender, EventArgs e)
         {
-            this.Text = "Consulta";
-            this.KeyPreview = true;
 
-            EData = false;
         }
 
         private void frmVENSUPLIDOR_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Escape)
-            {
-                EData = false;
-                this.Close();
-            }
+
         }
 
         private void txtBuscar_KeyPress(object sender, KeyPressEventArgs e)
@@ -61,18 +55,12 @@ namespace PS07C3
 
         private void btnBuscar_Click(object sender, EventArgs e)
         {
-            BuscaSuplidor(txtBuscar.Text);
+
         }
 
         private void btnSelecciona_Click(object sender, EventArgs e)
         {
-            if (dgv.RowCount > 0)
-            {
-                EData = true;
-                var1 = dgv.CurrentRow.Cells[0].Value.ToString();
-                var2 = dgv.CurrentRow.Cells[1].Value.ToString();
-                this.Close();
-            }
+
         }
 
         private void btnLimpiar_Click(object sender, EventArgs e)
@@ -155,33 +143,6 @@ namespace PS07C3
             }
         }
 
-        private void BuscaSuplidor(string _posicion)
-        {
-            this.dgv.Rows.Clear();
-            this.dgv.Refresh();
-
-            using (SqlConnection cxn = new SqlConnection(cnn.db))
-            {
-                string query = $@"SELECT NOMBREEMPRESA AS COLUMNA 2,
-                                         IDPROVEEDOR AS COLUMNA1
-                                    FROM PROVEEDORES
-                                   WHERE NOMBREEMPRESA LIKE @buscar";
-                cxn.Open(); // abre la base de datos
-                SqlCommand cmd = new SqlCommand(query, cxn);
-                cmd.Parameters.AddWithValue("@buscar", "%" + _posicion + "%");
-                SqlDataReader dr = cmd.ExecuteReader();
-
-                while (dr.Read()) // aqui se ejecuta un loop hasta el final del contenedor o recordset
-                {
-                    dgv.Rows.Add(); // agrega una linea al contador de linea
-                    int nrow = dgv.Rows.Count - 1; // restamos 1 para saber en cual linea escribir en el DGV
-
-                    // agregamos valores a las columnas y filas
-                    dgv[0, nrow].Value = dr["COLUMNA1"].ToString();
-                    dgv[1, nrow].Value = dr["COLUMNA 2"].ToString();
-                }
-            }
-
         private void AsignarDrag(Control parent)
         {
             foreach (Control ctrl in parent.Controls)
@@ -212,14 +173,9 @@ namespace PS07C3
         }
         #endregion
 
-        private void txtBuscar_Leave(object sender, EventArgs e)
+        private void dgv_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            btnBuscar.PerformClick();
-        }
 
-        private void dgv_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
-        {
-            btnSelecciona.PerformClick(); // ejecuta el evento del boton
         }
     }
 }

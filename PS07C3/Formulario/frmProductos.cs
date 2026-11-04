@@ -1,16 +1,17 @@
-﻿using iTextSharp.text.pdf;
+using iTextSharp.text.pdf;
 using PS07C3;
-using PS07C3.Controller;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Printing;
+using System.Globalization;
 using System.Linq;
-using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Xml.Linq;
 
 namespace PS07C3
 {
@@ -40,31 +41,25 @@ namespace PS07C3
             ExisteData = false;
 
             txtArticulo.Text = Busco.BuscaUltimoNumero("4");      // Busca el siguiente codigo de articulo
-            // Use the configured default image path from cnn.rutaImagen
-            picProducto.Image = Image.FromFile(cnn.rutaImagen);  // coloca la imagen segun la ruta que esta en la clase
+            picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);  // coloca la imagen segun la ruta que esta en la clase
 
             txtAltura.Text = "40";  // coloca la altura maxima de las barras 
             txtCopia.Text = "2";    // cantidad de copias a imprimir
 
             MostrarCodigoBarra(txtArticulo.Text, txtAltura.Text);     // Muestra el codigo de barra
-
         }
 
         private void frmProductos_KeyDown(object sender, KeyEventArgs e)
         {
-
+            if (e.KeyCode == Keys.Escape) { this.Close(); }
         }
 
-        private void frmProductos_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            // If user presses Enter on the form, run the same search action as the textbox
-            if (e.KeyChar == (char)Keys.Enter)
-            {
-                e.Handled = true;
-                _controller.EjecutarBusqueda(txtBuscar.Text.Trim());
-            }
-        }
 
+
+        // ------------------------------------------------------------------
+        // Consulta de Articulo / Producto
+        // ------------------------------------------------------------------
+        #region [ CONSULTA ]
         private void txtBuscar_KeyPress(object sender, KeyPressEventArgs e)
         {
             // Si el usuario presiona Enter en la barra de busqueda, ejecuta la consulta
@@ -73,11 +68,6 @@ namespace PS07C3
                 e.Handled = true;
                 _controller.EjecutarBusqueda(txtBuscar.Text.Trim());
             }
-        }
-
-        private void txtBuscar_Leave(object sender, EventArgs e)
-        {
-
         }
 
         private void btnBuscar_Click(object sender, EventArgs e)
@@ -89,33 +79,596 @@ namespace PS07C3
         private void btnLimpiarConsulta_Click(object sender, EventArgs e)
         {
             txtBuscar.Clear();
+
             dgvArt.Rows.Clear();
             LimpiarDetalles();
         }
 
         private void btnEditarArticulo_Click(object sender, EventArgs e)
         {
-
+            EditaArticulo();
         }
 
         private void dgvArt_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            // doble clic en un artículo, actualiza las existencias y ofertas
-            if (e.RowIndex >= 0 && dgvArt.Rows[e.RowIndex].Cells[0].Value != null)
-            {
-                string idProducto = dgvArt.Rows[e.RowIndex].Cells[0].Value.ToString();
-                _controller.CargarDetallesArticulo(idProducto);
+            EditaArticulo();
+        }
 
-                // Actualiza el codigo de barras con el producto seleccionado
-                MostrarCodigoBarra(idProducto, txtAltura.Text);
+        private void EditaArticulo()
+        {
+            // doble clic en un artículo, actualiza las existencias y ofertas
+            if (dgvArt.CurrentRow.Cells[0].Value != null)
+            {
+                string codigoArticulo = dgvArt.CurrentRow.Cells[0].Value.ToString();
+
+                if (codigoArticulo != string.Empty)
+                {
+                    // Llamamos al metodo del controlador pasandole el codigo
+                    _controller.BuscarUnArticulo(codigoArticulo);
+                    MostrarCodigoBarra(codigoArticulo, txtAltura.Text);
+                    ExisteData = _controller.BuscarUnArticulo(codigoArticulo);
+                }
+                else
+                {
+                    // si el usuario sale del textbox y este esta vacio
+                    _controller.BuscarUnArticulo(string.Empty);
+                    txtArticulo.Text = Busco.BuscaUltimoNumero("4");
+                    ExisteData = false;
+                }
             }
         }
+        #endregion
+
+
+        // ------------------------------------------------------------------
+        // Registro de Articulo / Producto
+        // ------------------------------------------------------------------
+        #region [ Tab Dos ]
+        private void txtArticulo_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtNombre, txtArticulo);
+        }
+
+        private void txtArticulo_Leave(object sender, EventArgs e)
+        {
+            // Limpiamos espacios y validamos que no este vacío
+            string codigoArticulo = txtArticulo.Text.Trim();
+
+            if (codigoArticulo != string.Empty)
+            {
+                // Llamamos al metodo del controlador pasandole el codigo
+                _controller.BuscarUnArticulo(codigoArticulo);
+                ExisteData = _controller.BuscarUnArticulo(codigoArticulo);
+            }
+            else
+            {
+                // si el usuario sale del textbox y este esta vacio
+                _controller.BuscarUnArticulo(string.Empty);
+                ExisteData = false;
+            }
+        }
+
+        private void txtNombre_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtSuplidor, txtNombre);
+        }
+
+        private void btnSuplidor_Click(object sender, EventArgs e)
+        {
+            frmVENSUPLIDOR frm = new frmVENSUPLIDOR();
+            frm.Show();
+
+            if (frm.EData)
+            {
+                txtSuplidor.Text = frm.var1;
+                lblSuplidor.Text = frm.var2;
+            }
+        }
+
+        private void txtSuplidor_KeyDown(object sender, KeyEventArgs e)
+        {
+            btnSuplidor.PerformClick();
+        }
+
+        private void txtSuplidor_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtCosto, txtSuplidor);
+        }
+
+        private void txtSuplidor_Leave(object sender, EventArgs e)
+        {
+            if (txtSuplidor.Text.Trim() != string.Empty)
+            {
+                lblSuplidor.Text = Buscar.Suplidor(txtSuplidor.Text);
+            }
+        }
+
+        private void txtCosto_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.SoloNumerosConDecimal(e, txtPorciento, txtCosto);
+        }
+
+        private void txtCosto_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtCosto);
+        }
+
+        private void txtPorciento_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.SoloNumerosConDecimal(e, txtBarCode, txtPorciento);
+        }
+
+        private void txtPorciento_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtPorciento);
+        }
+
+        private void txtBarCode_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtReorden, txtBarCode);
+        }
+
+        private void txtReorden_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.SoloNumerosConDecimal(e, txtPrecioA, txtReorden);
+        }
+
+        private void txtReorden_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtReorden);
+        }
+
+        private void txtPrecioA_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.SoloNumerosConDecimal(e, txtPrecioB, txtPrecioA);
+        }
+
+        private void txtPrecioA_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtPrecioA);
+        }
+
+        private void txtPrecioB_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.SoloNumerosConDecimal(e, txtPrecioC, txtPrecioB);
+        }
+
+        private void txtPrecioB_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtPrecioB);
+        }
+
+        private void txtPrecioC_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.SoloNumerosConDecimal(e, txtPrecioD, txtPrecioC);
+        }
+
+        private void txtPrecioC_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtPrecioC);
+        }
+
+        private void txtPrecioD_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.SoloNumerosConDecimal(e, txtPrecioE, txtPrecioD);
+        }
+
+        private void txtPrecioD_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtPrecioD);
+        }
+
+        private void txtPrecioE_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.SoloNumerosConDecimal(e, txtCategoria, txtPrecioE);
+        }
+
+        private void txtPrecioE_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtPrecioE);
+        }
+
+        private void txtCategoria_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.F4)
+            {
+                btnCategoria.PerformClick();
+            }
+        }
+
+        private void txtCategoria_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtSubcategoria, txtCategoria);
+        }
+
+        private void txtCategoria_Leave(object sender, EventArgs e)
+        {
+            if (txtCategoria.Text.Trim() != string.Empty)
+            {
+                lblCategoria.Text = Buscar.Categorias(txtCategoria.Text);
+            }
+        }
+
+        private void btnCategoria_Click(object sender, EventArgs e)
+        {
+            frmVENCATEGORIAS frm = new frmVENCATEGORIAS();
+            frm.ShowDialog();
+
+            if (frm.EData)
+            {
+                txtCategoria.Text = frm.var1;
+                lblCategoria.Text = frm.var2;
+            }
+        }
+
+        private void txtSubcategoria_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.F4)
+            {
+                btnSubcategoria.PerformClick();
+            }
+        }
+
+        private void txtSubcategoria_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtSucursal, txtSubcategoria);
+        }
+
+        private void txtSubcategoria_Leave(object sender, EventArgs e)
+        {
+            if (txtCategoria.Text.Trim() != string.Empty)
+            {
+                lblSubcategoria.Text = Buscar.SubCategorias(txtCategoria.Text, txtSubcategoria.Text);
+            }
+        }
+
+        private void btnSubcategoria_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtEspecifica_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.F4)
+            {
+                btnSubcategoria.PerformClick();
+            }
+        }
+
+        private void txtEspecifica_KepPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtPorciento, txtEspecifica);
+        }
+
+        private void txtEspecifica_Leave(object sender, EventArgs e)
+        {
+            if (txtEspecifica.Text.Trim() != string.Empty)
+            {
+                lblEspecifica.Text = Buscar.SubCategorias_Especifica(txtCategoria.Text, txtSubcategoria.Text, txtEspecifica.Text);
+            }
+        }
+
+        private void btnEspecifica_Click(object sender, EventArgs e)
+        {
+
+        }
+        #endregion
+
+
+        // ------------------------------------------------------------------
+        // Registro de Inventario sucursales en Articulo / Producto 
+        // ------------------------------------------------------------------
+        #region [ INVENTARIO SUCURSAL ]
+        private void txtSucursal_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.F4)
+            {
+                btnSucursal.PerformClick();
+            }
+        }
+
+        private void txtSucursal_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtCantidad, txtSucursal);
+        }
+
+        private void txtSucursal_Leave(object sender, EventArgs e)
+        {
+            if (txtSucursal.Text.Trim() != string.Empty)
+            {
+                lblSucursal.Text = Buscar.Sucursales(txtSucursal.Text, out bool found);
+            }
+        }
+
+        private void btnSucursal_Click(object sender, EventArgs e)
+        {
+            frmVENSUCURSAL frm = new frmVENSUCURSAL();
+            frm.ShowDialog();
+
+            if (frm.EData)
+            {
+                txtSucursal.Text = frm.var1;
+                lblSucursal.Text = frm.var2;
+            }
+        }
+
+        private void txtCantidad_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, btnInserta, txtCantidad);
+        }
+
+        private void txtCantidad_Leave(object sender, EventArgs e)
+        {
+            Txt.FormatearDecimal(txtCantidad);
+        }
+
+        // ==============================================================
+        // MANEJO DEL DATAGRIDVIEW DE SUCURSALES E INVENTARIO
+        // --------------------------------------------------------------
+        private void btnInserta_Click(object sender, EventArgs e)
+        {
+            if (txtSucursal.Text.Trim() != string.Empty)
+            {
+                if (txtCantidad.Text.Trim() != string.Empty)
+                {
+                    AgregarLinea();
+                    ContarInventarioSucursales();
+
+                    LimpiarDetalles();
+                    txtSucursal.Focus();
+                }
+            }
+        }
+
+        private void btnLimpiarDetalle_Click(object sender, EventArgs e)
+        {
+            LimpiarDetalles();
+            txtSucursal.Focus();
+        }
+
+        private void btnBorrarLinea_Click(object sender, EventArgs e)
+        {
+            BorrarLineaInventario();
+
+            LimpiarDetalles();
+            ContarInventarioSucursales();
+            txtSucursal.Focus();
+        }
+
+        private void btnEditarLinea_Click(object sender, EventArgs e)
+        {
+            LimpiarDetalles();
+
+            txtSucursal.Text = dgv.CurrentRow.Cells[0].Value.ToString();
+            lblSucursal.Text = dgv.CurrentRow.Cells[1].Value.ToString();
+            txtCantidad.Text = dgv.CurrentRow.Cells[2].Value.ToString();
+
+            BorrarLineaInventario();
+            ContarInventarioSucursales();
+            txtSucursal.Focus();
+        }
+
+        private void dgv_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            btnEditarLinea.PerformClick();
+        }
+
+
+        private void BorrarLineaInventario()
+        {
+            int cuenta = Convert.ToInt32(dgv.RowCount);
+
+            if (cuenta == 1)
+                dgv.Rows.RemoveAt(dgv.RowCount - 1);
+            else
+                dgv.Rows.Remove(dgv.CurrentRow);
+        }
+
+        private void AgregarLinea()
+        {
+            if (!VerificaQueExistaSucursal())
+                return;
+
+            dgv.Rows.Add();
+            int nrow = dgv.Rows.Count - 1;
+
+            dgv[0, nrow].Value = txtSucursal.Text.Trim();
+            dgv[1, nrow].Value = lblSucursal.Text.Trim();
+            dgv[2, nrow].Value = txtCantidad.Text.Trim();
+        }
+
+        private void ContarInventarioSucursales()
+        {
+            double _ncant = 0;
+            double _xcant = 0;
+
+            lblExistencia.Text = "";
+
+            foreach (DataGridViewRow nrow in dgv.Rows)
+            {
+                if (nrow.Cells[2].Value != null && nrow.Cells[2].Value.ToString() != "")
+                {
+                    _ncant = Convert.ToDouble(nrow.Cells[2].Value);
+                    _xcant += _ncant;
+                }
+            }
+
+            lblExistencia.Text = _xcant.ToString("N2");
+        }
+
+        private bool VerificaQueExistaSucursal()
+        {
+            if (!string.IsNullOrWhiteSpace(txtSucursal.Text))
+            {
+                lblSucursal.Text = Buscar.Sucursales(txtSucursal.Text, out bool found);
+
+                if (!found)
+                {
+
+                    LimpiarDetalles();
+                    return false;
+                }
+            }
+
+            return true;
+        }
+        #endregion
+
+
+        // ------------------------------------------------------------------
+        // Registro de Ofertas en Articulo / Producto 
+        // ------------------------------------------------------------------
+        #region [ OFERTAS ]
+        private void txtOfetaCantPorCompra_KeyPress(object sender, KeyPressEventArgs e)
+        {
+
+        }
+
+        private void txtOfetaCantPorCompra_Leave(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtCantidadOfertada_KeyPress(object sender, KeyPressEventArgs e)
+        {
+
+        }
+
+        private void txtCantidadOfertada_Leave(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtFechaInicio_KeyPress(object sender, KeyPressEventArgs e)
+        {
+
+        }
+
+        private void txtFechaInicio_Leave(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtFechaFin_KeyPress(object sender, KeyPressEventArgs e)
+        {
+
+        }
+
+        private void txtFechaFin_Leave(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtPrecioOferta_KeyPress(object sender, KeyPressEventArgs e)
+        {
+
+        }
+
+        private void txtPrecioOferta_Leave(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtDescuentoOferta_KeyPress(object sender, KeyPressEventArgs e)
+        {
+
+        }
+
+        private void txtDescuentoOferta_Leave(object sender, EventArgs e)
+        {
+
+        }
+
+
+        private void btnInsertaOferta_Click(object sender, EventArgs e)
+        {
+            if (txtOfetaCantPorCompra.Text.Trim() != string.Empty)
+            {
+                if (txtCantidadOfertada.Text.Trim() != string.Empty)
+                {
+                    if (txtFechaInicio.Text.Trim() != string.Empty)
+                    {
+                        AgregarLineaOfertas();
+
+                        LimpiarDetallesOfertas();
+                        txtOfetaCantPorCompra.Focus();
+                    }
+                }
+            }
+        }
+
+        // -------------------------------------------------------------
+        // BOTONES DE LAS OFERTAS
+        // -------------------------------------------------------------
+        private void btnLimpiarOferta_Click(object sender, EventArgs e)
+        {
+            LimpiarDetallesOfertas();
+            txtOfetaCantPorCompra.Focus();
+        }
+
+        private void btnBorrarLineaOferta_Click(object sender, EventArgs e)
+        {
+            BorrarLineaOferta();
+
+            LimpiarDetallesOfertas();
+            txtOfetaCantPorCompra.Focus();
+        }
+
+        private void btnEditaLineaOferta_Click(object sender, EventArgs e)
+        {
+            LimpiarDetallesOfertas();
+
+            txtOfetaCantPorCompra.Text = dgvOFER.CurrentRow.Cells[0].Value.ToString();
+            txtCantidadOfertada.Text = dgvOFER.CurrentRow.Cells[1].Value.ToString();
+            txtFechaInicio.Text = dgvOFER.CurrentRow.Cells[2].Value.ToString();
+            txtFechaFin.Text = dgvOFER.CurrentRow.Cells[3].Value.ToString();
+            txtPrecioOferta.Text = dgvOFER.CurrentRow.Cells[4].Value.ToString();
+            txtDescuentoOferta.Text = dgvOFER.CurrentRow.Cells[5].Value.ToString();
+
+            BorrarLineaOferta();
+            txtSucursal.Focus();
+        }
+
+        private void AgregarLineaOfertas()
+        {
+            dgvOFER.Rows.Add();
+            int nrow = dgvOFER.Rows.Count - 1;
+
+            dgvOFER[0, nrow].Value = txtOfetaCantPorCompra.Text.Trim();
+            dgvOFER[1, nrow].Value = txtCantidadOfertada.Text.Trim();
+            dgvOFER[2, nrow].Value = txtFechaInicio.Text.Trim();
+            dgvOFER[3, nrow].Value = txtFechaFin.Text.Trim();
+            dgvOFER[4, nrow].Value = txtPrecioOferta.Text.Trim();
+            dgvOFER[5, nrow].Value = txtDescuentoOferta.Text.Trim();
+        }
+
+        private void LimpiarDetallesOfertas()
+        {
+            txtOfetaCantPorCompra.Clear();
+            txtCantidadOfertada.Clear();
+            txtFechaInicio.Clear();
+            txtFechaFin.Clear();
+            txtPrecioOferta.Clear();
+            txtDescuentoOferta.Clear();
+        }
+
+        private void BorrarLineaOferta()
+        {
+            int cuenta = Convert.ToInt32(dgvOFER.RowCount);
+
+            if (cuenta == 1)
+                dgvOFER.Rows.RemoveAt(dgvOFER.RowCount - 1);
+            else
+                dgvOFER.Rows.Remove(dgvOFER.CurrentRow);
+        }
+        #endregion
+
 
         // --------------------------------------------------
         // 
         // --------------------------------------------------
 
-        public void MostrarArticulos(List<Articulo> articulos)
+        public void MostrarArticulos(List<ArticuloModel> articulos)
         {
             dgvArt.Rows.Clear();
             dgvArt.Refresh();
@@ -138,7 +691,7 @@ namespace PS07C3
             ExisteData = articulos.Count > 0;
         }
 
-        public void MostrarExistencias(List<SucursalStock> existencias)
+        public void MostrarExistencias(List<SucursalStockModel> existencias)
         {
             dgvStock.Rows.Clear();
             dgvStock.Refresh();
@@ -152,7 +705,7 @@ namespace PS07C3
             }
         }
 
-        public void MostrarOfertas(List<Oferta> ofertas)
+        public void MostrarOfertas(List<OfertaModel> ofertas)
         {
             dgvOferta.Rows.Clear();
             dgvOferta.Refresh();
@@ -163,9 +716,9 @@ namespace PS07C3
                 dgvOferta[0, nRow].Value = of.OfertaCantPorCompra.ToString("N2");
                 dgvOferta[1, nRow].Value = of.CantidadOfertada.ToString("N2");
                 dgvOferta[2, nRow].Value = of.FechaDesde;
-                dgvOferta[4, nRow].Value = of.FechaFin;
-                dgvOferta[5, nRow].Value = of.PrecioOferta.ToString("N2");
-                dgvOferta[6, nRow].Value = of.Descuento.ToString("N2");
+                dgvOferta[3, nRow].Value = of.FechaFin;
+                dgvOferta[4, nRow].Value = of.PrecioOferta.ToString("N2");
+                dgvOferta[5, nRow].Value = of.Descuento.ToString("N2");
             }
         }
 
@@ -173,6 +726,277 @@ namespace PS07C3
         {
             dgvStock.Rows.Clear();
             dgvOferta.Rows.Clear();
+        }
+
+        public void LimpiarFormulario()
+        {
+            txtArticulo.Clear();
+            txtNombre.Clear();
+            txtCosto.Clear();
+            txtPorciento.Clear();
+            txtBarCode.Clear();
+            txtReorden.Clear();
+
+            txtPrecioA.Clear();
+            txtPrecioB.Clear();
+            txtPrecioC.Clear();
+            txtPrecioD.Clear();
+            txtPrecioE.Clear();
+
+            txtSucursal.Clear();
+            lblSucursal.Text = "";
+            txtCantidad.Clear();
+
+            picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);
+            picBarcode.Image = null;
+            txtArticulo.Text = Busco.BuscaUltimoNumero("4"); // busca el siguiente registro a utilizar
+
+            txtAltura.Clear();
+            txtCopia.Clear();
+
+            txtAltura.Text = "40";
+            txtCopia.Text = "2";
+
+            LimpiarDetalleOfertas();
+
+            this.dgv.Rows.Clear();
+            this.dgv.Refresh();
+            this.dgvOFER.Rows.Clear();
+            this.dgvOFER.Refresh();
+
+            ExisteData = false;
+        }
+
+        private void LimpiarDetalleOfertas()
+        {
+            txtOfetaCantPorCompra.Clear();
+            txtCantidadOfertada.Clear();
+            txtFechaInicio.Clear();
+            txtFechaFin.Clear();
+            txtPrecioOferta.Clear();
+            txtDescuentoOferta.Clear();
+        }
+
+
+        // ---------------------------------------------------
+        public void MostrarUnArticulo(ArticuloModel prod)
+        {
+            txtArticulo.Text = prod.IdProducto;
+            txtNombre.Text = prod.Descripcion;
+            txtSuplidor.Text = prod.Suplidor;
+            lblSuplidor.Text = prod.NombreEmpresa;
+            txtCosto.Text = prod.Costo.ToString();
+            txtPorciento.Text = prod.Impuesto.ToString();
+            txtBarCode.Text = prod.BarCode;
+            txtReorden.Text = prod.Reorden.ToString();
+            txtPrecioA.Text = prod.PrecioA.ToString();
+            txtPrecioB.Text = prod.PrecioB.ToString();
+            txtPrecioC.Text = prod.PrecioC.ToString();
+            txtPrecioD.Text = prod.PrecioD.ToString();
+            txtPrecioE.Text = prod.PrecioE.ToString();
+            lblExistencia.Text = prod.Stock.ToString();
+
+            if (prod.Foto != null && prod.Foto.Length > 0)
+            {
+                try
+                {
+                    picProducto.Image = ConvertImage.ByteArrayToImage(prod.Foto);
+                }
+                catch
+                {
+                    if (picProducto.Image == null)
+                        picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);
+                }
+            }
+            else
+            {
+                if (picProducto.Image == null)
+                    picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);
+            }
+        }
+
+        public void MostrarInventario(List<SucursalStockModel> existencias)
+        {
+            this.dgv.Rows.Clear();
+            this.dgv.Refresh();
+
+            foreach (var item in existencias)
+            {
+                int nRow = dgv.Rows.Add();
+                dgv[0, nRow].Value = item.IdSucursal;
+                dgv[1, nRow].Value = item.NombreDeSucursal;
+                dgv[2, nRow].Value = item.Stock.ToString("N2");
+            }
+        }
+
+        public void MostrarOfertasArticulo(List<OfertaModel> ofertas)
+        {
+            this.dgvOFER.Rows.Clear();
+            this.dgvOFER.Refresh();
+
+            foreach (var item in ofertas)
+            {
+                int nRow = dgvOFER.Rows.Add();
+                dgvOFER[0, nRow].Value = item.OfertaCantPorCompra.ToString("N2");
+                dgvOFER[1, nRow].Value = item.CantidadOfertada.ToString("N2");
+                dgvOFER[2, nRow].Value = item.FechaDesde;
+                dgvOFER[3, nRow].Value = item.FechaFin;
+                dgvOFER[4, nRow].Value = item.PrecioOferta.ToString("N2");
+                dgvOFER[5, nRow].Value = item.Descuento.ToString("N2");
+            }
+        }
+
+
+
+
+        // ---------------------------------------------------
+        private bool ValidarTodosTextBox()
+        {
+            if (string.IsNullOrWhiteSpace(txtArticulo.Text))
+            {
+                MostrarMensajes("Codigo del Articulo");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(txtNombre.Text))
+            {
+                MostrarMensajes("Nombre Articulo");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(txtSuplidor.Text))
+            {
+                MostrarMensajes("suplidor");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(txtCosto.Text))
+            {
+                MostrarMensajes("costo");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(txtPorciento.Text))
+            {
+                MostrarMensajes("porciento");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(txtBarCode.Text))
+            {
+                MostrarMensajes("BarCode");
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(txtReorden.Text))
+            {
+                MostrarMensajes("reorden");
+                return false;
+            }
+
+
+            return true;
+        }
+
+        private void MostrarMensajes(string _item)
+        {
+            MessageBox.Show($"Falta el {_item}", "POSS",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private ArticuloModel ObtenerArticuloDesdeFormulario()
+        {
+            if (picProducto.Image == null)
+                picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);
+
+            byte[] byteArray = ConvertImage.ImageToByArray(picProducto.Image);
+
+            return new ArticuloModel
+            {
+                IdProducto = txtArticulo.Text,
+                Descripcion = txtNombre.Text,
+                Costo = Convert.ToDouble(txtCosto.Text),
+                PrecioA = Convert.ToDouble(txtPrecioA.Text),
+                PrecioB = Convert.ToDouble(txtPrecioB.Text),
+                PrecioC = Convert.ToDouble(txtPrecioC.Text),
+                PrecioD = Convert.ToDouble(txtPrecioD.Text),
+                PrecioE = Convert.ToDouble(txtPrecioE.Text),
+                BarCode = txtBarCode.Text,
+                Reorden = Convert.ToDouble(txtReorden.Text),
+                Foto = byteArray,
+                Stock = Convert.ToDouble(lblExistencia.Text),
+                Impuesto = Convert.ToDouble(txtPorciento.Text),
+                PrecioPorUnidad = Convert.ToDouble(txtPrecioE.Text)
+            };
+        }
+
+
+        private void RegistraArticuloInventario()
+        {
+            try
+            {
+                ArticuloModel nuevoArticulo = ObtenerArticuloDesdeFormulario();
+                _controller.RegistrarArticulo(nuevoArticulo);
+                MessageBox.Show("Artículo insertado correctamente.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error: {ex.Message}");
+            }
+        }
+
+        private void ActualizaArticuloInventario()
+        {
+            try
+            {
+                ArticuloModel articuloEditado = ObtenerArticuloDesdeFormulario();
+                _controller.ModificarArticulo(articuloEditado);
+                MessageBox.Show("Artículo actualizado correctamente.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error: {ex.Message}");
+            }
+        }
+
+        private void RegistraInventarioSucursales(string _articulo)
+        {
+            List<SucursalStockModel> listaParaGuardar = new List<SucursalStockModel>();
+
+            foreach (DataGridViewRow row in dgv.Rows)
+            {
+                if (row.IsNewRow) continue; // Evita filas vacías del final
+
+                string suc = row.Cells[0].Value?.ToString() ?? "0";
+                string can = row.Cells[2].Value?.ToString() ?? "0";
+
+                // Si prefieres omitir filas completamente vacías
+                if (string.IsNullOrEmpty(row.Cells[0].Value?.ToString()) &&
+                    string.IsNullOrEmpty(row.Cells[2].Value?.ToString()))
+                    continue;
+
+                listaParaGuardar.Add(new SucursalStockModel
+                {
+                    IdProducto = _articulo,
+                    IdSucursal = suc,
+                    Stock = Convert.ToDouble(can)
+                });
+            }
+
+            // Le delegamos el trabajo al controlador
+            _controller.ProcesarGuardado(_articulo, listaParaGuardar);
+        }
+
+        private void BorraDelInventario(string _articulo)
+        {
+            try
+            {
+                _controller.DarDeBajaArticulo(_articulo);
+                MessageBox.Show("Artículo eliminado correctamente.");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error: {ex.Message}");
+            }
+        }
+
+        private void RegistraOfertas(string _articulo)
+        {
+
         }
 
         #region ----[ BAR CODE ]----
@@ -253,6 +1077,8 @@ namespace PS07C3
             }
         }
         #endregion
+
+        #region ----[ DataGridView ] ----
         private void EstiloDGV()
         {
             this.dgv.EnableHeadersVisualStyles = false;
@@ -427,238 +1253,95 @@ namespace PS07C3
             this.dgvArt.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
         }
 
-        public void MostrarUnArticulo(Articulo prod)
-        {
-            txtArticulo.Text = prod.IdProducto;
-            txtNombre.Text = prod.Descripcion;
-            txtSuplidor.Text = prod.Suplidor;
-            lblSuplidor.Text = prod.NombreEmpresa;
-            txtCosto.Text = prod.Costo.ToString();
-            txtPorciento.Text = prod.Impuesto.ToString();
-            txtBarCode.Text = prod.Barcode;
-            txtReorden.Text = prod.Reorden.ToString();
-            txtPrecioA.Text = prod.PrecioA.ToString();
-            txtPrecioB.Text = prod.PrecioB.ToString();
-            txtPrecioC.Text = prod.PrecioC.ToString();
-            txtPrecioD.Text = prod.PrecioD.ToString();
-            txtPrecioE.Text = prod.PrecioE.ToString();
-            lblExistencia.Text = prod.Stock.ToString();
+        #endregion
 
-            if (prod.Foto != null && prod.Foto.Length > 0)
+
+        // =======================================================
+        // MANEJO DE LA IMAGEN DEL ARTICULO
+        // -------------------------------------------------------
+        private void picProducto_Click(object sender, EventArgs e)
+        {
+            if (openFileDialog1.ShowDialog() == DialogResult.OK)
             {
-                try
-                { 
-                    picProducto.Image = ConvertImage.ByteArrayToImage(prod.Foto);
-                }
-                catch
-                {
-                    if (picProducto.Image == null)
-                        picProducto.Image = Image.FromFile(ruta.ImagenPorDefinicion);
-                }
+                string _imagen = openFileDialog1.FileName;
+                picProducto.Image = Image.FromFile(_imagen);
+            }
+        }
+
+        private void btnImprimir_Click(object sender, EventArgs e)
+        {
+            printPreviewDialog1.Document = printDocument1;
+            printPreviewDialog1.ShowDialog();
+        }
+
+        private void btnActualiza_Click(object sender, EventArgs e)
+        {
+            if (txtAltura.Text.Trim() != string.Empty)
+            {
+                long _altura = long.Parse(txtAltura.Text.Trim());
+                string _barra = txtArticulo.Text.ToString();
+
+                picBarcode.SizeMode = PictureBoxSizeMode.CenterImage;
+                picBarcode.BackColor = Color.White;
+                picBarcode.Image = Code128(_barra, PrintTextInCode: true, Height: _altura);
+            }
+        }
+
+
+        // =========================================================
+        // 
+        // ---------------------------------------------------------
+        private void btnGuardar_Click(object sender, EventArgs e)
+        {
+            if (!ValidarTodosTextBox())
+                return;
+
+            if (!ExisteData)
+            {
+                RegistraArticuloInventario();
+                RegistraInventarioSucursales(txtArticulo.Text);
+                RegistraOfertas(txtArticulo.Text);
+                Buscar.ActualizaSecuenciaInventario("4", txtArticulo.Text);
             }
             else
             {
-                if (picProducto.Image == null)
-                    picProducto.Image = Image.FromFile(ruta.ImagenPorDefinicion);
+                ActualizaArticuloInventario();
+                RegistraInventarioSucursales(txtArticulo.Text);
+                RegistraOfertas(txtArticulo.Text);
             }
+
+            btnLimpiar.PerformClick();
         }
 
-        private void txtPrecioA_KeyPress(object sender, KeyPressEventArgs e)
+        private void btnLimpiar_Click(object sender, EventArgs e)
         {
-            // SOloNumerosConDecimal en los precios
-            Txt.SoloNumerosConDecimal(e, txtPrecioA, txtPrecioB);
+            LimpiarFormulario();  // LIMPIA EL FORM
+            LimpiarDetalles();
+            LimpiarDetallesOfertas();
+
+
+            txtArticulo.Focus();
         }
 
-        private void txtPrecioA_Leave(object sender, EventArgs e)
+        private void btnBorrar_Click(object sender, EventArgs e)
         {
-            Txt.FormatearDecimal(txtPrecioA);
-        }
-
-        private void txtPrecioB_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.SoloNumerosConDecimal(e, txtPrecioC, txtPrecioB);
-        }
-
-        private void txtPrecioB_Leave(object sender, EventArgs e)
-        {
-            Txt.FormatearDecimal(txtPrecioB);
-        }
-
-        private void txtPrecioC_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.SoloNumerosConDecimal(e, txtPrecioD, txtPrecioC);
-        }
-
-        private void txtPrecioC_Leave(object sender, EventArgs e)
-        {
-            Txt.FormatearDecimal(txtPrecioC);
-        }
-
-        private void txtPrecioD_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.SoloNumerosConDecimal(e, txtPrecioE, txtPrecioD);
-        }
-
-        private void txtPrecioD_Leave(object sender, EventArgs e)
-        {
-            Txt.FormatearDecimal(txtPrecioD);
-        }
-
-        private void txtPrecioE_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.SoloNumerosConDecimal(e, txtCategoria, txtPrecioA);
-        }
-
-        private void txtPrecioE_Leave(object sender, EventArgs e)
-        {
-            Txt.FormatearDecimal(txtPrecioE);
-        }
-
-        private void txtCosto_KeyPress(object sender, KeyPressEventArgs e)
-        {
-
-        }
-
-        private void txtCosto_KeyDown(object sender, KeyEventArgs e)
-        {
-
-        }
-
-        private void txtPorciento_KeyPress(object sender, KeyPressEventArgs e)
-        {
-
-        }
-
-        private void txtPorciento_KeyDown(object sender, KeyEventArgs e)
-        {
-
-        }
-
-        private void txtCategoria_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.Avanza(e, txtSubcategoria, txtCategoria);
-        }
-
-        private void txtCategoria_KeyDown(object sender, KeyEventArgs e)
-        {
-
-        }
-
-        private void txtCategoria_Leave(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtSubcategoria_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.Avanza(e, txtSucursal, txtSubcategoria);
-        }
-
-        private void txtSubcategoria_KeyDown(object sender, KeyEventArgs e)
-        {
-
-        }
-
-        private void txtSubcategoria_Leave(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtSucursal_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.Avanza(e, txtCantidad, txtSucursal);
-        }
-
-        private void txtSucursal_KeyDown(object sender, KeyEventArgs e)
-        {
-
-        }
-
-        private void txtSucursal_Leave(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtCantidad_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.Avanza(e, btnInserta, txtCantidad);
-        }
-
-        private void txtCantidad_Leave(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtArticulo_KeyDown(object sender, KeyEventArgs e)
-        {
-            btnArticulo.PerformClick();
-
-        }
-
-        private void txtNombre_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.Avanza(e, txtSuplidor, txtNombre);
-        }
-
-        private void txtSuplidor_KeyDown(object sender, KeyEventArgs e)
-        {
-
-        }
-
-        private void txtSuplidor_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.Avanza(e, txtCosto, txtSuplidor);
-        }
-
-        private void txtSuplidor_Leave(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtBarCode_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.Avanza(e, txtNombre, txtArticulo);
-        }
-
-        private void txtReorden_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.Avanza(e, txtPrecioA, txtReorden);
-        }
-
-        private void txtReorden_Leave(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtArticulo_KeyPress(object sender, KeyPressEventArgs e)
-        {
-            Txt.Avanza(e, txtNombre, txtArticulo);
-        }
-
-        private void txtArticulo_Leave(object sender, EventArgs e)
-        {
-            // Limpiamos espacios y validamos que no este  vacio
-            string codigoArticulo = txtArticulo.Text.Trim();
-
-            if (codigoArticulo != string.Empty)
+            if (ExisteData)
             {
-                // Limpiamos al metodo del controlador pasandole el codigo
+                DialogResult dialogResult = MessageBox.Show("Deseas Borrar el Registro", "ITLA",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question);
 
-                _controller.BuscarUnArticulo(codigoArticulo);
-                ExisteData = true;
+                if (dialogResult == DialogResult.Yes)
+                {
+                    BorraDelInventario(txtArticulo.Text);
+                    btnLimpiar.PerformClick();
+                }
             }
         }
 
-        private void btnSuplidor_Click(object sender, EventArgs e)
+        private void btnSalir_Click(object sender, EventArgs e)
         {
-            frmVENSUPLIDOR frm = new frmVENSUPLIDOR();
-            frm.ShowDialog();
-
-            if (frm.EData)
-            {
-                txtSuplidor.Text = frm.var1;
-                lblSuplidor.Text = frm.var2;
-            }
+            this.Close();
         }
     }
 }
+

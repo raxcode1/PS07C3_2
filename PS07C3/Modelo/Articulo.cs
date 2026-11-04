@@ -1,4 +1,5 @@
-﻿using System;
+﻿using PS07C3;
+using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Linq;
@@ -7,7 +8,8 @@ using System.Threading.Tasks;
 
 namespace PS07C3
 {
-    public class Articulo
+    // Entidades de datos 
+    public class ArticuloModel
     {
         public string IdProducto { get; set; }
         public string Descripcion { get; set; }
@@ -20,22 +22,26 @@ namespace PS07C3
         public string CategoriaNombre { get; set; }
         public double Stock { get; set; }
 
+
         public string Suplidor { get; set; }
         public string NombreEmpresa { get; set; }
-        public string Barcode { get; set; }
-        public int Reorden { get; set; }
+        public string BarCode { get; set; }
+        public double Reorden { get; set; }
         public double Impuesto { get; set; }
         public byte[] Foto { get; set; }
+        public double PrecioPorUnidad { get; set; }
+        public string Estatus { get; set; } = "1";
     }
 
-    public class SucursalStock
+    public class SucursalStockModel
     {
+        public string IdProducto { get; set; }
         public string IdSucursal { get; set; }
         public string NombreDeSucursal { get; set; }
         public double Stock { get; set; }
     }
 
-    public class Oferta
+    public class OfertaModel
     {
         public double OfertaCantPorCompra { get; set; }
         public double CantidadOfertada { get; set; }
@@ -46,161 +52,156 @@ namespace PS07C3
     }
 
     // Repositorio encargado de la base de datos
-    public class ArticuloRepository
+    public class ArticuloRepositorio
     {
-        private string connectionString = cnn.db;
+        private readonly string _connectionString;
 
-        public List<Articulo> BuscarTodos(string buscar)
+        public ArticuloRepositorio(string connectionString)
         {
-            var lista = new List<Articulo>();
+            _connectionString = connectionString;
+        }
 
-            string query = @"SELECT A.IDPRODUCTO, A.DESCRIPCION, A.COSTO, A.PRECIOA, A.PRECIOB, A.PREIOC, A.PRECIOD, A.PRECIOE, B.CategoriaNombre, A.Stock
-                               FROM PRODUCTOS A
-                              LEFT JOIN Categorias B ON A.Categoria = B.categoria
-                              WHERE A.ESTATUS = 1 AND A.DESCRIPCION LIKE '%' + @A1 + '%'
-                              ORDER BY A.DESCRIPCION ASC";
 
-            using (SqlConnection cxn = new SqlConnection(connectionString))
+        // ----------------------------------------------------------
+        public List<ArticuloModel> BuscarTodos(string buscar)
+        {
+            var lista = new List<ArticuloModel>();
+            string query = @"SELECT A.IDPRODUCTO, A.PRODUCTONOMBRE, A.COSTO, A.PRECIOA, A.PRECIOB, A.PRECIOC, 
+                                    A.PRECIOD, A.PRECIOE, B.CategoriaNombre, A.Stock 
+                               FROM PRODUCTOS A 
+                          LEFT JOIN Categorias B ON A.CategoriaID = B.categoriaID 
+                              WHERE A.ESTATUS = 1 
+                                AND A.PRODUCTONOMBRE LIKE '%' + @A1 + '%' 
+                           ORDER BY A.PRODUCTONOMBRE ASC";
+
+            using (SqlConnection cxn = new SqlConnection(cnn.db))
             {
-                cxn.Open();
-                using (SqlCommand cmd = new SqlCommand(query, cxn))
+                cxn.Open();  // abre la base de datos
+                using (SqlCommand cmd = new SqlCommand(query, cxn)) // enviamos el script al motor del SQL
                 {
                     cmd.Parameters.AddWithValue("@A1", buscar);
-
-                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    using (SqlDataReader rdr = cmd.ExecuteReader())  // ejecuta el script de SQL
                     {
-                        while (rdr.Read())
+                        while (rdr.Read())  // procede a leer el contenedor rdr
                         {
-                            var art = new Articulo();
-
-                            art.IdProducto = rdr["IDPRODUCTO"].ToString();
-                            art.Descripcion = rdr["DESCRIPCION"].ToString();
-
-                            double tmp;
-                            art.Costo = double.TryParse(rdr["COSTO"].ToString(), out tmp) ? tmp : 0;
-                            art.PrecioA = double.TryParse(rdr["PRECIOA"].ToString(), out tmp) ? tmp : 0;
-                            art.PrecioB = double.TryParse(rdr["PRECIOB"].ToString(), out tmp) ? tmp : 0;
-                            art.PrecioC = double.TryParse(rdr["PREIOC"].ToString(), out tmp) ? tmp : 0;
-                            art.PrecioD = double.TryParse(rdr["PRECIOD"].ToString(), out tmp) ? tmp : 0;
-                            art.PrecioE = double.TryParse(rdr["PRECIOE"].ToString(), out tmp) ? tmp : 0;
-
-                            art.CategoriaNombre = rdr["CategoriaNombre"] == DBNull.Value ? string.Empty : rdr["CategoriaNombre"].ToString();
-
-                            art.Stock = rdr["Stock"] == DBNull.Value ? 0 : (double.TryParse(rdr["Stock"].ToString(), out tmp) ? tmp : 0);
-
-                            lista.Add(art);
+                            lista.Add(new ArticuloModel  // agrega la  data al modelo
+                            {
+                                // asigna la data obtenida de los registros a las columnas del modelo
+                                IdProducto = rdr["IDPRODUCTO"].ToString(),
+                                Descripcion = rdr["PRODUCTONOMBRE"].ToString(),
+                                Costo = Convert.ToDouble(rdr["COSTO"]),
+                                PrecioA = Convert.ToDouble(rdr["PRECIOA"]),
+                                PrecioB = Convert.ToDouble(rdr["PRECIOB"]),
+                                PrecioC = Convert.ToDouble(rdr["PRECIOC"]),
+                                PrecioD = Convert.ToDouble(rdr["PRECIOD"]),
+                                PrecioE = Convert.ToDouble(rdr["PRECIOE"]),
+                                CategoriaNombre = rdr["CategoriaNombre"].ToString(),
+                                Stock = Convert.ToDouble(rdr["Stock"])
+                            });
                         }
                     }
                 }
             }
-
-            return lista;
+            return lista; // retorna la data al formulario
         }
 
-        public List<Oferta> ObtenerOfertas(string articuloId)
+        public List<SucursalStockModel> ObtenerExistencias(string articuloId)
         {
-            var lista = new List<Oferta>();
-
-            string query = @"SELECT * FROM ARTICULOS_OFERTAS WHERE IDPRODUCTO = @A1";
-
-            using (SqlConnection cxn = new SqlConnection(connectionString))
-            {
-                cxn.Open();
-                using (SqlCommand cmd = new SqlCommand(query, cxn))
-                {
-                    cmd.Parameters.AddWithValue("@A1", articuloId);
-
-                    using (SqlDataReader rdr = cmd.ExecuteReader())
-                    {
-                        while (rdr.Read())
-                        {
-                            var o = new Oferta();
-
-                            double tmp;
-                            o.OfertaCantPorCompra = rdr["OfertaCantPorCompra"] == DBNull.Value ? 0 : (double.TryParse(rdr["OfertaCantPorCompra"].ToString(), out tmp) ? tmp : 0);
-                            o.CantidadOfertada = rdr["CantidadOfertada"] == DBNull.Value ? 0 : (double.TryParse(rdr["CantidadOfertada"].ToString(), out tmp) ? tmp : 0);
-                            o.FechaDesde = rdr["FechaDesde"] == DBNull.Value ? string.Empty : rdr["FechaDesde"].ToString();
-                            o.FechaFin = rdr["FechaFin"] == DBNull.Value ? string.Empty : rdr["FechaFin"].ToString();
-                            o.PrecioOferta = rdr["PrecioOferta"] == DBNull.Value ? 0 : (double.TryParse(rdr["PrecioOferta"].ToString(), out tmp) ? tmp : 0);
-                            o.Descuento = rdr["Descuento"] == DBNull.Value ? 0 : (double.TryParse(rdr["Descuento"].ToString(), out tmp) ? tmp : 0);
-
-                            lista.Add(o);
-                        }
-                    }
-                }
-            }
-
-            return lista;
-        }
-
-        public List<SucursalStock> ObtenerExistencias(string articuloId)
-        {
-            var lista = new List<SucursalStock>();
-
-            string query = @"SELECT B.IDSUCURSAL, B.NOMBREDSUCURSAL, A.STOCK
-                               FROM ALMACENSTOCK A
-                              LEFT JOIN SUCURSALES B ON B.IDSUCURSAL = A.IDALMACEN
+            var lista = new List<SucursalStockModel>();  // crea una variable segun el modelo SucursalStock
+            string query = @"SELECT B.IDSUCURSAL, B.NOMBREDESUCURSAL, A.CANTIDAD 
+                               FROM StockSucursal A 
+                          LEFT JOIN SUCURSALES B ON B.IDSUCURSAL = A.IDALMACEN 
                               WHERE A.IDPRODUCTO = @A1";
 
-            using (SqlConnection cxn = new SqlConnection(connectionString))
+            using (SqlConnection cxn = new SqlConnection(cnn.db))
             {
-                cxn.Open();
-                using (SqlCommand cmd = new SqlCommand(query, cxn))
+                cxn.Open(); // abre la conexion
+                using (SqlCommand cmd = new SqlCommand(query, cxn)) // envia el script a motor de la BD
                 {
-                    cmd.Parameters.AddWithValue("@A1", articuloId);
-
-                    using (SqlDataReader rdr = cmd.ExecuteReader())
+                    cmd.Parameters.AddWithValue("@A1", articuloId); // declara la variable y se le asgina un valor
+                    using (SqlDataReader rcd = cmd.ExecuteReader())  // ejecuta el el script
                     {
-                        while (rdr.Read())
+                        while (rcd.Read()) // recorre el contenedor con la data obtenida
                         {
-                            var s = new SucursalStock();
-                            s.IdSucursal = rdr["IDSUCURSAL"].ToString();
-                            s.NombreDeSucursal = rdr["NOMBREDSUCURSAL"] == DBNull.Value ? string.Empty : rdr["NOMBREDSUCURSAL"].ToString();
-                            double tmp;
-                            s.Stock = rdr["STOCK"] == DBNull.Value ? 0 : (double.TryParse(rdr["STOCK"].ToString(), out tmp) ? tmp : 0);
-
-                            lista.Add(s);
+                            // llena la variable lista (SucursalStock) con la data obtenida
+                            lista.Add(new SucursalStockModel
+                            {
+                                IdSucursal = rcd["IDSUCURSAL"].ToString(),
+                                NombreDeSucursal = rcd["NOMBREDESUCURSAL"].ToString(),
+                                Stock = Convert.ToDouble(rcd["CANTIDAD"])
+                            });
                         }
                     }
                 }
             }
-
             return lista;
         }
 
-        public Articulo ObtenerUnArticulo(string idArticulo)
+        public List<OfertaModel> ObtenerOfertas(string articuloId)
         {
-            string query = @"SELECT A.IDPRODUCTO, A.DESCRIPCION, A.COSTO, A.PRECIOA, A.PRECIOB,
-                                    A.PRECIOC, A.PRECIOD, A.PRECIOE, A.IMPUESTO, A.STOCK, A.BARCODE,
-                                    A.FOTO, A.REORDEN, A.SUPLIDOR, B.NOMBREEMPRESA
-                               FROM PRODUCTOS A
-                             LEFT JOIN PROVEEDORES B ON A.SUPLIDOR = B.IDPROVEEDOR
-                                 WHERE A.IDPRODUCTO = @A1
-                                    AND A.ESTATUS = 1";
+            var lista = new List<OfertaModel>();
+            string query = @"SELECT * FROM ARTICULOS_OFERTAS WHERE IDPRODUCTO = @A1";
 
             using (SqlConnection cxn = new SqlConnection(cnn.db))
             {
                 cxn.Open();
                 using (SqlCommand cmd = new SqlCommand(query, cxn))
-                { 
+                {
+                    cmd.Parameters.AddWithValue("@A1", articuloId);
+                    using (SqlDataReader rcd = cmd.ExecuteReader())
+                    {
+                        while (rcd.Read())
+                        {
+                            lista.Add(new OfertaModel
+                            {
+                                OfertaCantPorCompra = Convert.ToDouble(rcd["OfertaCantPorCompra"]),
+                                CantidadOfertada = Convert.ToDouble(rcd["CantidadOfertada"]),
+                                FechaDesde = rcd["FechaDesde"].ToString(),
+                                FechaFin = rcd["FechaFin"].ToString(),
+                                PrecioOferta = Convert.ToDouble(rcd["PrecioOferta"]),
+                                Descuento = Convert.ToDouble(rcd["Descuento"])
+                            });
+                        }
+                    }
+                }
+            }
+            return lista;
+        }
+
+
+        public ArticuloModel ObtenerUnArticulo(string idArticulo)
+        {
+            string query = @"SELECT A.IDPRODUCTO, A.PRODUCTONOMBRE, A.COSTO, A.PRECIOA, A.PRECIOB, 
+                                    A.PRECIOC, A.PRECIOD, A.PRECIOE, A.IMPUESTO, A.STOCK, A.BARCODE, 
+                                    A.FOTO, A.REORDEN, A.SUPLIDORID, B.NOMBREEMPRESA 
+                               FROM PRODUCTOS A 
+                          LEFT JOIN PROVEEDORES B ON A.SUPLIDORID = B.IDPROVEEDOR 
+                              WHERE A.IDPRODUCTO = @A1 
+                                AND A.ESTATUS = 1";
+
+            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            {
+                cxn.Open();
+                using (SqlCommand cmd = new SqlCommand(query, cxn))
+                {
                     cmd.Parameters.AddWithValue("@A1", idArticulo);
                     using (SqlDataReader rcd = cmd.ExecuteReader())
                     {
                         if (rcd.Read())
                         {
-                            return new Articulo
+                            return new ArticuloModel
                             {
                                 IdProducto = rcd["IDPRODUCTO"].ToString(),
-                                Descripcion = rcd["DESCRIPCION"].ToString(),
-                                Suplidor = rcd["SUPLIDOR"].ToString(),
+                                Descripcion = rcd["PRODUCTONOMBRE"].ToString(),
+                                Suplidor = rcd["SUPLIDORID"].ToString(),
                                 NombreEmpresa = rcd["NOMBREEMPRESA"].ToString(),
                                 Costo = Convert.ToDouble(rcd["COSTO"]),
                                 Impuesto = Convert.ToDouble(rcd["IMPUESTO"]),
-                                Barcode = rcd["BARCODE"].ToString(),
+                                BarCode = rcd["BARCODE"].ToString(),
                                 Reorden = Convert.ToInt32(rcd["REORDEN"]),
                                 PrecioA = Convert.ToDouble(rcd["PRECIOA"]),
                                 PrecioB = Convert.ToDouble(rcd["PRECIOB"]),
-                                PrecioC = Convert.ToDouble(rcd["PREIOC"]),
+                                PrecioC = Convert.ToDouble(rcd["PRECIOC"]),
                                 PrecioD = Convert.ToDouble(rcd["PRECIOD"]),
                                 PrecioE = Convert.ToDouble(rcd["PRECIOE"]),
                                 Stock = Convert.ToDouble(rcd["STOCK"]),
@@ -211,6 +212,207 @@ namespace PS07C3
                 }
             }
             return null;
+        }
+
+
+
+        // =======================================
+        // NUEVO
+        // ---------------------------------------
+        public List<SucursalStockModel> ConsultaInventario(string articuloId)
+        {
+            var lista = new List<SucursalStockModel>();
+            string query = @"SELECT B.IDSUCURSAL, B.NOMBREDESUCURSAL, A.CANTIDAD 
+                        FROM StockSucursal A 
+                        LEFT JOIN SUCURSALES B ON B.IDSUCURSAL = A.SUCURSALID 
+                        WHERE A.PRODUCTOID = @A1";
+
+            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            {
+                cxn.Open();
+                using (SqlCommand cmd = new SqlCommand(query, cxn))
+                {
+                    cmd.Parameters.AddWithValue("@A1", articuloId);
+                    using (SqlDataReader rcd = cmd.ExecuteReader())
+                    {
+                        while (rcd.Read())
+                        {
+                            lista.Add(new SucursalStockModel
+                            {
+                                IdSucursal = rcd["IDSUCURSAL"].ToString(),
+                                NombreDeSucursal = rcd["NOMBREDESUCURSAL"].ToString(),
+                                Stock = Convert.ToDouble(rcd["CANTIDAD"])
+                            });
+                        }
+                    }
+                }
+            }
+            return lista;
+        }
+
+        public List<OfertaModel> ConsultaOferta(string articuloId)
+        {
+            var lista = new List<OfertaModel>();
+            string query = "SELECT * FROM ARTICULOS_OFERTAS WHERE IDPRODUCTO = @A1";
+
+            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            {
+                cxn.Open();
+                using (SqlCommand cmd = new SqlCommand(query, cxn))
+                {
+                    cmd.Parameters.AddWithValue("@A1", articuloId);
+                    using (SqlDataReader rcd = cmd.ExecuteReader())
+                    {
+                        while (rcd.Read())
+                        {
+                            lista.Add(new OfertaModel
+                            {
+                                OfertaCantPorCompra = ToDoubleSeguro(rcd["OfertaCantPorCompra"]),
+                                CantidadOfertada = ToDoubleSeguro(rcd["CantidadOfertada"]),
+                                FechaDesde = rcd["FechaDesde"].ToString(),
+                                FechaFin = rcd["FechaFin"].ToString(),
+                                PrecioOferta = ToDoubleSeguro(rcd["PrecioOferta"]),
+                                Descuento = ToDoubleSeguro(rcd["Descuento"])
+                            });
+                        }
+                    }
+                }
+            }
+            return lista;
+        }
+
+        private double ToDoubleSeguro(object value)
+        {
+            if (value == null || value == DBNull.Value) return 0;
+            return double.TryParse(value.ToString(), out double result) ? result : 0;
+        }
+
+
+
+
+        // ----------------------------------------------------------
+        public void Insertar(ArticuloModel articulo)
+        {
+            string query = @"INSERT INTO PRODUCTOS (
+                                         IDPRODUCTO, PRODUCTONOMBRE, COSTO, PRECIOA, PRECIOB, PRECIOC, PRECIOD, PRECIOE, BARCODE, 
+                                         REORDEN, ESTATUS, FOTO, STOCK, IMPUESTO, PrecioPorUnidad) 
+                         VALUES (@A1, @A2, @A3, @A4, @A5, @A6, @A7, @A8, @A9, @A10, @A11, @A12, @A13, @A14, @A15)";
+
+            using (SqlConnection cxn = new SqlConnection(_connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(query, cxn))
+                {
+                    cmd.Parameters.AddWithValue("@A1", articulo.IdProducto);
+                    cmd.Parameters.AddWithValue("@A2", articulo.Descripcion);
+                    cmd.Parameters.AddWithValue("@A3", articulo.Costo);
+                    cmd.Parameters.AddWithValue("@A4", articulo.PrecioA);
+                    cmd.Parameters.AddWithValue("@A5", articulo.PrecioB);
+                    cmd.Parameters.AddWithValue("@A6", articulo.PrecioC);
+                    cmd.Parameters.AddWithValue("@A7", articulo.PrecioD);
+                    cmd.Parameters.AddWithValue("@A8", articulo.PrecioE);
+                    cmd.Parameters.AddWithValue("@A9", articulo.BarCode);
+                    cmd.Parameters.AddWithValue("@A10", articulo.Reorden);
+                    cmd.Parameters.AddWithValue("@A11", articulo.Estatus);
+                    cmd.Parameters.AddWithValue("@A12", articulo.Foto);
+                    cmd.Parameters.AddWithValue("@A13", articulo.Stock);
+                    cmd.Parameters.AddWithValue("@A14", articulo.Impuesto);
+                    cmd.Parameters.AddWithValue("@A15", articulo.PrecioPorUnidad);
+
+                    cxn.Open();
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public void Actualizar(ArticuloModel articulo)
+        {
+            string query = @"UPDATE PRODUCTOS 
+                                SET PRODUCTONOMBRE = @A2, COSTO = @A3, PRECIOA = @A4, PRECIOB = @A5, PRECIOC = @A6, 
+                                    PRECIOD = @A7, PRECIOE = @A8, REORDEN = @A9, BARCODE = @A10, IMPUESTO = @A11, 
+                                    FOTO = @A12, STOCK = @A13, PrecioPorUnidad = @A15 
+                         WHERE IDPRODUCTO = @A1";
+
+            using (SqlConnection cxn = new SqlConnection(_connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(query, cxn))
+                {
+                    cmd.Parameters.AddWithValue("@A1", articulo.IdProducto);
+                    cmd.Parameters.AddWithValue("@A2", articulo.Descripcion);
+                    cmd.Parameters.AddWithValue("@A3", articulo.Costo);
+                    cmd.Parameters.AddWithValue("@A4", articulo.PrecioA);
+                    cmd.Parameters.AddWithValue("@A5", articulo.PrecioB);
+                    cmd.Parameters.AddWithValue("@A6", articulo.PrecioC);
+                    cmd.Parameters.AddWithValue("@A7", articulo.PrecioD);
+                    cmd.Parameters.AddWithValue("@A8", articulo.PrecioE);
+                    cmd.Parameters.AddWithValue("@A9", articulo.Reorden);
+                    cmd.Parameters.AddWithValue("@A10", articulo.BarCode);
+                    cmd.Parameters.AddWithValue("@A11", articulo.Impuesto);
+                    cmd.Parameters.AddWithValue("@A12", articulo.Foto);
+                    cmd.Parameters.AddWithValue("@A13", articulo.Stock);
+                    cmd.Parameters.AddWithValue("@A15", articulo.PrecioPorUnidad);
+
+                    cxn.Open();
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public void Borrar(string idProducto)
+        {
+            string query = @"UPDATE PRODUCTOS SET ESTATUS = 0 WHERE IDPRODUCTO = @A1";
+
+            using (SqlConnection cxn = new SqlConnection(_connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(query, cxn))
+                {
+                    cmd.Parameters.AddWithValue("@A1", idProducto);
+
+                    cxn.Open();
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+
+        public void BorrarStock(string _articulo)
+        {
+            string query = @"DELETE FROM StockSucursal WHERE PRODUCTOID = @A1";
+
+            using (SqlConnection cxn = new SqlConnection(_connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand(query, cxn))
+                {
+                    cmd.Parameters.AddWithValue("@A1", _articulo);
+                    cxn.Open();
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public void GuardarStock(List<SucursalStockModel> listaStock)
+        {
+            if (listaStock == null || listaStock.Count == 0) return;
+
+            // Borramos el stock del artículo (asumiendo que todos pertenecen al mismo artículo)
+            BorrarStock(listaStock[0].IdProducto);
+
+            string queri = @"INSERT INTO StockSucursal (PRODUCTOID, SUCURSALID, CANTIDAD) 
+                        VALUES (@A1, @A2, @A3)";
+
+            using (SqlConnection cxn = new SqlConnection(_connectionString))
+            {
+                cxn.Open();
+                foreach (var stock in listaStock)
+                {
+                    using (SqlCommand cmd = new SqlCommand(queri, cxn))
+                    {
+                        cmd.Parameters.AddWithValue("@A1", stock.IdProducto);
+                        cmd.Parameters.AddWithValue("@A2", stock.IdSucursal);
+                        cmd.Parameters.AddWithValue("@A3", stock.Stock);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
         }
     }
 }

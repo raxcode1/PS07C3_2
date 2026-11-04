@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Linq;
@@ -72,5 +72,131 @@ namespace PS07C3
             return nombreSubCategoria;
         }
 
+        public static string Suplidor(string _suplidor)
+        {
+            string _query = @"SELECT NombreEmpresa FROM PROVEEDORES WHERE IDproveedor = @A1";
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            {
+                SqlCommand cmd = new SqlCommand(_query, cnx);
+                cnx.Open();
+                cmd.Parameters.AddWithValue("@A1", _suplidor);
+                SqlDataReader rs = cmd.ExecuteReader();
+
+                if (rs.Read())
+                {
+                    return rs["NombreEmpresa"].ToString();
+                }
+            }
+            return null;
+
+        }
+
+        public static string Categorias(string _categoria)
+        {
+            string _query = @"SELECT CategoriaNombre FROM CATEGORIAS WHERE CategoriaID = @A1";
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            {
+                SqlCommand cmd = new SqlCommand(_query, cnx);
+                cnx.Open();
+                cmd.Parameters.AddWithValue("@A1", _categoria);
+                SqlDataReader rs = cmd.ExecuteReader();
+
+                if (rs.Read())
+                {
+                    return rs["CategoriaNombre"].ToString();
+                }
+
+                return null;
+            }
+        }
+
+        public static string SubCategorias(string _categoria, string _subcategoria)
+        {
+            string _query = @"SELECT NOMBRE
+                                FROM CATEGORIAS_SUB
+                               WHERE IDCategoria = @A1
+                                 AND SUBCATEGORIA = @A2";
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            {
+                SqlCommand cmd = new SqlCommand(_query, cnx);
+                cnx.Open();
+                cmd.Parameters.AddWithValue("@A1", _categoria);
+                cmd.Parameters.AddWithValue("@A2", _subcategoria);
+                SqlDataReader rs = cmd.ExecuteReader();
+
+                if (rs.Read())
+                {
+                    return rs["NOMBRE"].ToString();
+                }
+            }
+            return null;
+        }
+
+        public static string SubCategorias_Especifica(string _categoria, string _subcategoria, string _especifica)
+        {
+            string _query = @"SELECT NOMBRE
+                                FROM CATEGORIAS_SUB
+                               WHERE IDCategoria = @A1
+                                 AND SUBCATEGORIA = @A2
+                                 AND ESPECIFICA = @A3";
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            {
+                SqlCommand cmd = new SqlCommand(_query, cnx);
+                cnx.Open();
+                cmd.Parameters.AddWithValue("@A1", _categoria);
+                cmd.Parameters.AddWithValue("@A2", _subcategoria);
+                cmd.Parameters.AddWithValue("@A3", _especifica);
+                SqlDataReader rs = cmd.ExecuteReader();
+
+                if (rs.Read())
+                {
+                    return rs["NOMBRE"].ToString();
+                }
+            }
+            return null;
+        }
+
+        public static string Sucursales(string _sucursal, out bool found)
+        {
+            found = false;
+            string _query = @"SELECT NombreDeSucursal
+                                FROM Sucursales 
+                               WHERE IDsucursal = @A1";
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            {
+                SqlCommand cmd = new SqlCommand(_query, cnx);
+                cnx.Open();
+                cmd.Parameters.AddWithValue("@A1", _sucursal);
+                SqlDataReader rs = cmd.ExecuteReader();
+
+                if (rs.Read())
+                {
+                    found = true;
+                    return rs["NombreDeSucursal"].ToString();
+                }
+            }
+            return null;
+        }
+
+        public static void ActualizaSecuenciaInventario(string _id, string _secuencia)
+        {
+            string query = @"UPDATE SECUENCIAS SET CONTADOR = @A2 WHERE ID = @A1";
+
+            using (SqlConnection cx = new SqlConnection(cnn.db))
+            {
+                cx.Open();
+
+                SqlCommand cmd = new SqlCommand(query, cx);
+                cmd.Parameters.AddWithValue("@A1", _id);
+                cmd.Parameters.AddWithValue("@A2", _secuencia);
+                cmd.ExecuteNonQuery();
+                cmd.Dispose();
+            }
+        }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -22,7 +22,8 @@ namespace PS07C3
                 }
             }
         }
-        public static void SoloNumerosConDecimal(KeyPressEventArgs e, TextBox txt, Control siguiente = null)
+
+        public static void SoloNumerosConDecimal(KeyPressEventArgs e, Control siguiente, TextBox txt)
         {
             // Cambiar el foco al siguiente control si es válido
             if ((int)e.KeyChar == (int)Keys.Enter)
