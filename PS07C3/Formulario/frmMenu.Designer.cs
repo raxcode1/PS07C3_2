@@ -183,6 +183,7 @@
             this.consultaInventarioToolStripMenuItem.Name = "consultaInventarioToolStripMenuItem";
             this.consultaInventarioToolStripMenuItem.Size = new System.Drawing.Size(284, 34);
             this.consultaInventarioToolStripMenuItem.Text = "Consulta Inventario";
+            this.consultaInventarioToolStripMenuItem.Click += new System.EventHandler(this.consultaInventarioToolStripMenuItem_Click);
             // 
             // consultaPorSucursalToolStripMenuItem
             // 

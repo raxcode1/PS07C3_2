@@ -14,11 +14,11 @@ namespace PS07C3
             using (SqlConnection cnx = new SqlConnection(cnn.db))
             {
                 cnx.Open();
-                string _Query = "SELECT CONTADOR + 1 AS ULTIMO FROM CONTADORES WHERE NMID = @NMID";
+                string _Query = "SELECT CONTADOR + 1 AS ULTIMO FROM dbo.Secuencias WHERE ID = @ID";
 
                 using (SqlCommand cmdBusca = new SqlCommand(_Query, cnx))
                 {
-                    cmdBusca.Parameters.AddWithValue("@NMID", _nmID);
+                    cmdBusca.Parameters.AddWithValue("@ID", _nmID);
                     using (SqlDataReader rdr = cmdBusca.ExecuteReader())
                     {
                         if (rdr.Read())

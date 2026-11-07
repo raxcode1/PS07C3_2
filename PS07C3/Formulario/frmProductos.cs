@@ -41,7 +41,7 @@ namespace PS07C3
 
             txtArticulo.Text = Busco.BuscaUltimoNumero("4");      // Busca el siguiente codigo de articulo
             // Use the configured default image path from cnn.rutaImagen
-            picProducto.Image = Image.FromFile(cnn.rutaImagen);  // coloca la imagen segun la ruta que esta en la clase
+            EstablecerImagenPredeterminada();
 
             txtAltura.Text = "40";  // coloca la altura maxima de las barras 
             txtCopia.Text = "2";    // cantidad de copias a imprimir
@@ -163,16 +163,34 @@ namespace PS07C3
                 dgvOferta[0, nRow].Value = of.OfertaCantPorCompra.ToString("N2");
                 dgvOferta[1, nRow].Value = of.CantidadOfertada.ToString("N2");
                 dgvOferta[2, nRow].Value = of.FechaDesde;
-                dgvOferta[4, nRow].Value = of.FechaFin;
-                dgvOferta[5, nRow].Value = of.PrecioOferta.ToString("N2");
-                dgvOferta[6, nRow].Value = of.Descuento.ToString("N2");
+                dgvOferta[3, nRow].Value = of.FechaFin;
+                dgvOferta[4, nRow].Value = of.PrecioOferta.ToString("N2");
+                dgvOferta[5, nRow].Value = of.Descuento.ToString("N2");
             }
+        }
+
+        public void MostrarInventario(List<SucursalStock> existencias)
+        {
+            MostrarExistencias(existencias);
+        }
+
+        public void MostrarOfertasArticulo(List<Oferta> ofertas)
+        {
+            MostrarOfertas(ofertas);
         }
 
         public void LimpiarDetalles()
         {
             dgvStock.Rows.Clear();
             dgvOferta.Rows.Clear();
+        }
+
+        public void LimpiarFormulario()
+        {
+            txtBuscar.Clear();
+            dgvArt.Rows.Clear();
+            LimpiarDetalles();
+            ExisteData = false;
         }
 
         #region ----[ BAR CODE ]----
@@ -294,7 +312,7 @@ namespace PS07C3
 
             this.dgvStock.Columns.Add("A", "Sucursal / Almacen");
             this.dgvStock.Columns.Add("B", "Nombre Sucursal / Almacen");
-            this.dgvStock.Columns.Add("B", "Cantidad");
+            this.dgvStock.Columns.Add("C", "Cantidad");
 
             DataGridViewColumn
             column = dgvStock.Columns[0]; column.Width = 100;
@@ -325,10 +343,10 @@ namespace PS07C3
 
             this.dgvOFER.Columns.Add("A", "Cant Oferta");
             this.dgvOFER.Columns.Add("B", "Cant Entregar");
-            this.dgvOFER.Columns.Add("B", "Fecha Desde");
-            this.dgvOFER.Columns.Add("C", "Fecha Fin");
-            this.dgvOFER.Columns.Add("D", "Precio Oferta");
-            this.dgvOFER.Columns.Add("E", "Descuento Oferta");
+            this.dgvOFER.Columns.Add("C", "Fecha Desde");
+            this.dgvOFER.Columns.Add("D", "Fecha Fin");
+            this.dgvOFER.Columns.Add("E", "Precio Oferta");
+            this.dgvOFER.Columns.Add("F", "Descuento Oferta");
 
             DataGridViewColumn
             column = dgvOFER.Columns[0]; column.Width = 125;
@@ -361,10 +379,10 @@ namespace PS07C3
 
             this.dgvOferta.Columns.Add("A", "Cant Oferta");
             this.dgvOferta.Columns.Add("B", "Cant Entregar");
-            this.dgvOferta.Columns.Add("B", "Fecha Desde");
-            this.dgvOferta.Columns.Add("C", "Fecha Fin");
-            this.dgvOferta.Columns.Add("D", "Precio Oferta");
-            this.dgvOferta.Columns.Add("E", "Descuento Oferta");
+            this.dgvOferta.Columns.Add("C", "Fecha Desde");
+            this.dgvOferta.Columns.Add("D", "Fecha Fin");
+            this.dgvOferta.Columns.Add("E", "Precio Oferta");
+            this.dgvOferta.Columns.Add("F", "Descuento Oferta");
 
             DataGridViewColumn
             column = dgvOferta.Columns[0]; column.Width = 125;
@@ -397,10 +415,10 @@ namespace PS07C3
 
             this.dgvArt.Columns.Add("A", "Producto");
             this.dgvArt.Columns.Add("B", "Nombre");
-            this.dgvArt.Columns.Add("B", "Costo");
-            this.dgvArt.Columns.Add("C", "Precio A");
-            this.dgvArt.Columns.Add("D", "Precio B");
-            this.dgvArt.Columns.Add("E", "Precio C");
+            this.dgvArt.Columns.Add("C", "Costo");
+            this.dgvArt.Columns.Add("D", "Precio A");
+            this.dgvArt.Columns.Add("E", "Precio B");
+            this.dgvArt.Columns.Add("F", "Precio C");
             this.dgvArt.Columns.Add("G", "Precio D");
             this.dgvArt.Columns.Add("H", "Precio E");
             this.dgvArt.Columns.Add("I", "Categoria");
@@ -452,14 +470,29 @@ namespace PS07C3
                 }
                 catch
                 {
-                    if (picProducto.Image == null)
-                        picProducto.Image = Image.FromFile(ruta.ImagenPorDefinicion);
+                    EstablecerImagenPredeterminada();
                 }
             }
             else
             {
-                if (picProducto.Image == null)
-                    picProducto.Image = Image.FromFile(ruta.ImagenPorDefinicion);
+                EstablecerImagenPredeterminada();
+            }
+        }
+
+        private void EstablecerImagenPredeterminada()
+        {
+            if (picProducto.Image != null)
+            {
+                return;
+            }
+
+            string rutaImagen = System.IO.File.Exists(cnn.rutaImagen)
+                ? cnn.rutaImagen
+                : ruta.ImagenPorDefinicion;
+
+            if (System.IO.File.Exists(rutaImagen))
+            {
+                picProducto.Image = Image.FromFile(rutaImagen);
             }
         }
 

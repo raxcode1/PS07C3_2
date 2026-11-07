@@ -162,7 +162,7 @@ namespace PS07C3
 
             using (SqlConnection cxn = new SqlConnection(cnn.db))
             {
-                string query = $@"SELECT NOMBREEMPRESA AS COLUMNA 2,
+                string query = $@"SELECT NOMBREEMPRESA AS COLUMNA2,
                                          IDPROVEEDOR AS COLUMNA1
                                     FROM PROVEEDORES
                                    WHERE NOMBREEMPRESA LIKE @buscar";
@@ -178,9 +178,10 @@ namespace PS07C3
 
                     // agregamos valores a las columnas y filas
                     dgv[0, nrow].Value = dr["COLUMNA1"].ToString();
-                    dgv[1, nrow].Value = dr["COLUMNA 2"].ToString();
+                    dgv[1, nrow].Value = dr["COLUMNA2"].ToString();
                 }
             }
+        }
 
         private void AsignarDrag(Control parent)
         {

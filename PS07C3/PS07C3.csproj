@@ -54,6 +54,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Modelo\ArticuloModel.cs" />
     <Compile Include="Clases\ConvertImagen.cs" />
     <Compile Include="Clases\ruta.cs" />
     <Compile Include="Controller\ArticuloController.cs" />
@@ -63,7 +64,33 @@
     <Compile Include="Formulario\frmVENSUPLIDOR.Designer.cs">
       <DependentUpon>frmVENSUPLIDOR.cs</DependentUpon>
     </Compile>
-    <Compile Include="Modelo\Articulo.cs" />
+    <Compile Include="Formulario\frmVENCATEGORIAS.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENCATEGORIAS.Designer.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>frmVENCATEGORIAS.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmVENSUBCATEGORIAS.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENSUBCATEGORIAS.Designer.cs">
+      <DependentUpon>frmVENSUBCATEGORIAS.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmVENSUBCATESP.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENSUBCATESP.Designer.cs">
+      <DependentUpon>frmVENSUBCATESP.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmVENSUCURSAL.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENSUCURSAL.Designer.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>frmVENSUCURSAL.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Clases\Articulo.cs" />
     <Compile Include="Clases\Buscar.cs" />
     <Compile Include="Clases\Busco.cs" />
     <Compile Include="Formulario\frmProductos.cs">
@@ -133,6 +160,18 @@
     <EmbeddedResource Include="Formulario\frmVENSUPLIDOR.resx">
       <DependentUpon>frmVENSUPLIDOR.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Formulario\frmVENCATEGORIAS.resx">
+      <DependentUpon>frmVENCATEGORIAS.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formulario\frmVENSUBCATEGORIAS.resx">
+      <DependentUpon>frmVENSUBCATEGORIAS.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formulario\frmVENSUBCATESP.resx">
+      <DependentUpon>frmVENSUBCATESP.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formulario\frmVENSUCURSAL.resx">
+      <DependentUpon>frmVENSUCURSAL.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -162,6 +201,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Clases\GrantAccess.sql" />
+    <Content Include="imagen.png" />
     <Content Include="s\Guion_Prioritario_Explicacion_Proyecto_5min_es.txt" />
     <Content Include="s\Guion_Teleprompter_5min_es.txt" />
     <Content Include="s\Guion_Teleprompter_Detallado_5min_es.txt" />

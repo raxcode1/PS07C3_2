@@ -1,35 +1,66 @@
--- Grant login and user access for Windows account to the PS07C3 database
--- Run this in SQL Server Management Studio as an administrator (e.g., using sa or a sysadmin account)
+-- Run this in SQL Server Management Studio connected to:
+-- DESKTOP-4C7J89I\SQLEXPRESS
+-- Execute as a sysadmin or another account with permission to grant access.
 
--- Replace DOMAIN\User with your machine account if different (current failing account: DESKTOP-4C7J89I\Administrador)
 USE master;
 GO
 
--- Create login for Windows user if it does not exist
-IF NOT EXISTS (SELECT * FROM sys.server_principals WHERE name = N'DESKTOP-4C7J89I\Administrador')
+IF DB_ID(N'PS07C3') IS NULL
+BEGIN
+	THROW 50000, 'Database PS07C3 does not exist on this SQL Server instance.', 1;
+END
+GO
+
+IF EXISTS (SELECT 1 FROM sys.databases WHERE name = N'PS07C3' AND state_desc <> N'ONLINE')
+BEGIN
+	THROW 50001, 'Database PS07C3 is not online.', 1;
+END
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.server_principals WHERE name = N'DESKTOP-4C7J89I\Administrador')
 BEGIN
 	CREATE LOGIN [DESKTOP-4C7J89I\Administrador] FROM WINDOWS;
 END
 GO
 
--- Create user in PS07C3 database and map to the login
+ALTER LOGIN [DESKTOP-4C7J89I\Administrador] WITH DEFAULT_DATABASE = [PS07C3];
+GO
+
 USE PS07C3;
 GO
+
 IF NOT EXISTS (SELECT * FROM sys.database_principals WHERE name = N'DESKTOP-4C7J89I\Administrador')
 BEGIN
 	CREATE USER [DESKTOP-4C7J89I\Administrador] FOR LOGIN [DESKTOP-4C7J89I\Administrador];
 END
 GO
 
--- Grant common roles (adjust as needed)
-ALTER ROLE [db_owner] ADD MEMBER [DESKTOP-4C7J89I\Administrador];
--- Alternatively for less privileges use:
--- ALTER ROLE [db_datareader] ADD MEMBER [DESKTOP-4C7J89I\Administrador];
--- ALTER ROLE [db_datawriter] ADD MEMBER [DESKTOP-4C7J89I\Administrador];
+-- Repair an orphaned user if the database was restored or copied.
+ALTER USER [DESKTOP-4C7J89I\Administrador]
+WITH LOGIN = [DESKTOP-4C7J89I\Administrador];
 GO
 
--- If default database for the login causes failures, set it to master or PS07C3
-ALTER LOGIN [DESKTOP-4C7J89I\Administrador] WITH DEFAULT_DATABASE = PS07C3;
+IF NOT EXISTS
+(
+	SELECT 1
+	FROM sys.database_role_members drm
+	JOIN sys.database_principals role_principal ON role_principal.principal_id = drm.role_principal_id
+	JOIN sys.database_principals user_principal ON user_principal.principal_id = drm.member_principal_id
+	WHERE role_principal.name = N'db_datareader'
+	  AND user_principal.name = N'DESKTOP-4C7J89I\Administrador'
+)
+	ALTER ROLE [db_datareader] ADD MEMBER [DESKTOP-4C7J89I\Administrador];
+
+IF NOT EXISTS
+(
+	SELECT 1
+	FROM sys.database_role_members drm
+	JOIN sys.database_principals role_principal ON role_principal.principal_id = drm.role_principal_id
+	JOIN sys.database_principals user_principal ON user_principal.principal_id = drm.member_principal_id
+	WHERE role_principal.name = N'db_datawriter'
+	  AND user_principal.name = N'DESKTOP-4C7J89I\Administrador'
+)
+	ALTER ROLE [db_datawriter] ADD MEMBER [DESKTOP-4C7J89I\Administrador];
 GO
 
-PRINT 'Done: Login and user ensured, roles assigned.';
+PRINT 'Done: Windows account can access PS07C3.';

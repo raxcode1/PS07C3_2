@@ -146,6 +146,14 @@ namespace PS07C3
             }
         }
 
+        private void consultaInventarioToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using (var frm = new frmProductos())
+            {
+                frm.ShowDialog(this);
+            }
+        }
+
         private void aperturaDeCajaTopStripMenuItem_Click(object sender, EventArgs e)
         {
             frmCajasMvto frm = new frmCajasMvto();

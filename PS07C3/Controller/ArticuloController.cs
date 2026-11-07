@@ -44,25 +44,24 @@ namespace PS07C3.Controller
             _view.MostrarOfertas(ofertas);
         }
 
-        public void BuscarUnArticulo(string articuloId)
+        public bool BuscarUnArticulo(string articuloId)
         {
             // Buscamos el articulo individual desde el repositorio
-
             Articulo articulo = _repositorio.ObtenerUnArticulo(articuloId);
 
             // Si se encuentra, se manda directamente a la vista
             if (articulo != null)
-            
             {
                 _view.MostrarUnArticulo(articulo);
+                CargarDetallesArticulo(articuloId);
+                return true;
             }
             else
             {
                 _view.LimpiarFormulario();
                 _view.LimpiarDetalles();
+                return false;
             }
-
-
-        } 
+        }
     }
 }

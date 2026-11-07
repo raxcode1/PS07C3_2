@@ -13,6 +13,8 @@ namespace PS07C3
         void MostrarExistencias(List<SucursalStock> existencias);
         void MostrarOfertas(List<Oferta> ofertas);
         void MostrarUnArticulo(Articulo articulo);
+        void MostrarInventario(List<SucursalStock> existencias);
+        void MostrarOfertasArticulo(List<Oferta> ofertas);
         void LimpiarDetalles();
         void LimpiarFormulario();
     }
