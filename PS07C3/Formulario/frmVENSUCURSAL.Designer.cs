@@ -1,4 +1,4 @@
-﻿namespace PLUNES
+﻿namespace PS07C3
 {
     partial class frmVENSUCURSAL
     {

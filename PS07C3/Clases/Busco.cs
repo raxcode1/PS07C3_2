@@ -15,10 +15,12 @@ namespace PS07C3
             {
                 cnx.Open();
                 string _Query = "SELECT CONTADOR + 1 AS ULTIMO FROM CONTADORES WHERE NMID = @NMID";
+                // Cambiar contadores por secuencia, contadores parece no existir en el proyecto!
 
                 using (SqlCommand cmdBusca = new SqlCommand(_Query, cnx))
                 {
-                    cmdBusca.Parameters.AddWithValue("@NMID", _nmID);
+                    SqlParameter sqlParameter1 = cmdBusca.Parameters.AddWithValue("@NMID", _nmID);
+                    SqlParameter sqlParameter = sqlParameter1;
                     using (SqlDataReader rdr = cmdBusca.ExecuteReader())
                     {
                         if (rdr.Read())

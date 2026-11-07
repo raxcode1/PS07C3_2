@@ -33,11 +33,11 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="BouncyCastle.Crypto, Version=1.8.9.0, Culture=neutral, PublicKeyToken=0e99375e54769942">
-      <HintPath>..\packages\BouncyCastle.1.8.9\lib\BouncyCastle.Crypto.dll</HintPath>
+    <Reference Include="BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938">
+      <HintPath>..\packages\BouncyCastle.Cryptography.2.6.2\lib\net461\BouncyCastle.Cryptography.dll</HintPath>
     </Reference>
-    <Reference Include="itextsharp, Version=5.5.13.3, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
-      <HintPath>..\packages\iTextSharp.5.5.13.3\lib\itextsharp.dll</HintPath>
+    <Reference Include="itextsharp, Version=5.5.13.6, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
+      <HintPath>..\packages\iTextSharp.5.5.13.6\lib\net461\itextsharp.dll</HintPath>
     </Reference>
     <Reference Include="System">
       <HintPath>..\..\..\..\..\..\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.7.2\System.dll</HintPath>
@@ -57,6 +57,18 @@
     <Compile Include="Clases\ConvertImagen.cs" />
     <Compile Include="Clases\ruta.cs" />
     <Compile Include="Controller\ArticuloController.cs" />
+    <Compile Include="Formulario\frmVENSUBCATEGORIAS.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENSUBCATEGORIAS.Designer.cs">
+      <DependentUpon>frmVENSUBCATEGORIAS.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmVENSUBCATESP.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENSUBCATESP.Designer.cs">
+      <DependentUpon>frmVENSUBCATESP.cs</DependentUpon>
+    </Compile>
     <Compile Include="Formulario\frmVENSUCURSAL.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -139,6 +151,12 @@
       <DependentUpon>frmMenu.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Formulario\frmVENCATEGORIAS.resx" />
+    <EmbeddedResource Include="Formulario\frmVENSUBCATEGORIAS.resx">
+      <DependentUpon>frmVENSUBCATEGORIAS.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formulario\frmVENSUBCATESP.resx">
+      <DependentUpon>frmVENSUBCATESP.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Formulario\frmVENSUCURSAL.resx">
       <DependentUpon>frmVENSUCURSAL.cs</DependentUpon>
     </EmbeddedResource>

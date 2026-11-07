@@ -41,9 +41,9 @@ namespace PS07C3
             ExisteData = false;
 
             txtArticulo.Text = Busco.BuscaUltimoNumero("4");      // Busca el siguiente codigo de articulo
-            picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);  // coloca la imagen segun la ruta que esta en la clase
+            picProducto.Image = Image.FromFile(ruta.ImagenPorDefinicion);  // coloca la imagen segun la ruta que esta en la clase
 
-            txtAltura.Text = "40";  // coloca la altura maxima de las barras 
+            txtAltura.Text = "40";
             txtCopia.Text = "2";    // cantidad de copias a imprimir
 
             MostrarCodigoBarra(txtArticulo.Text, txtAltura.Text);     // Muestra el codigo de barra
@@ -747,7 +747,7 @@ namespace PS07C3
             lblSucursal.Text = "";
             txtCantidad.Clear();
 
-            picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);
+            picProducto.Image = Image.FromFile(ruta.ImagenPorDefinicion);
             picBarcode.Image = null;
             txtArticulo.Text = Busco.BuscaUltimoNumero("4"); // busca el siguiente registro a utilizar
 
@@ -805,13 +805,13 @@ namespace PS07C3
                 catch
                 {
                     if (picProducto.Image == null)
-                        picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);
+                        picProducto.Image = Image.FromFile(ruta.ImagenPorDefinicion);
                 }
             }
             else
             {
                 if (picProducto.Image == null)
-                    picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);
+                    picProducto.Image = Image.FromFile(ruta.ImagenPorDefinicion);
             }
         }
 
@@ -901,7 +901,7 @@ namespace PS07C3
         private ArticuloModel ObtenerArticuloDesdeFormulario()
         {
             if (picProducto.Image == null)
-                picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);
+                picProducto.Image = Image.FromFile(ruta.ImagenPorDefinicion);
 
             byte[] byteArray = ConvertImage.ImageToByArray(picProducto.Image);
 

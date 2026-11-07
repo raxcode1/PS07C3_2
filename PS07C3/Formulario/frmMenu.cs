@@ -140,7 +140,7 @@ namespace PS07C3
         private void categoriasToolStripMenuItem_Click(object sender, EventArgs e)
         {
             // Open the Categorias form as a modal dialog
-            using (var frm = new frmCategorias())
+            using (var frm = new frmVENCATEGORIAS())
             {
                 frm.ShowDialog();
             }

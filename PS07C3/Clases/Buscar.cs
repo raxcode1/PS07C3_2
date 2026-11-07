@@ -199,21 +199,5 @@ namespace PS07C3
                 cmd.Dispose();
             }
         }
-
-        public static void ActualizaSecuenciaInventario(string _id, string _secuencia)
-        {
-            string query = @"UPDATE SECUENCIAS SET CONTADOR = @A2 WHERE ID = @A1";
-
-            using (SqlConnection con = new SqlConnection(cnn.db))
-            {
-                con.Open();
-
-                SqlCommand cmd = new SqlCommand(query, con);
-                cmd.Parameters.AddWithValue("@A1", _id);
-                cmd.Parameters.AddWithValue("@A2", _secuencia);
-                cmd.ExecuteNonQuery();
-                cmd.Dispose();
-            }
-        }
     }
 }

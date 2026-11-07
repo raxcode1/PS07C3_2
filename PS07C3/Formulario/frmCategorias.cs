@@ -11,10 +11,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using static PLUNES.Estilo;
 using static PS07C3.Estilo;
 
-namespace PLUNES
+namespace PS07C3
 {
     public partial class frmVENCATEGORIAS : Form
     {
