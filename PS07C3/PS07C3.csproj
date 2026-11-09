@@ -93,11 +93,11 @@
     <Compile Include="Clases\Articulo.cs" />
     <Compile Include="Clases\Buscar.cs" />
     <Compile Include="Clases\Busco.cs" />
-    <Compile Include="Formulario\frmProductos.cs">
+    <Compile Include="Formulario\frmArticulos.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Formulario\frmProductos.Designer.cs">
-      <DependentUpon>frmProductos.cs</DependentUpon>
+    <Compile Include="Formulario\frmArticulos.Designer.cs">
+      <DependentUpon>frmArticulos.cs</DependentUpon>
     </Compile>
     <Compile Include="Modelo\CategoriaModel.cs" />
     <Compile Include="Clases\cnn.cs" />
@@ -154,8 +154,8 @@
     <EmbeddedResource Include="Formulario\frmMenu.resx">
       <DependentUpon>frmMenu.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Formulario\frmProductos.resx">
-      <DependentUpon>frmProductos.cs</DependentUpon>
+    <EmbeddedResource Include="Formulario\frmArticulos.resx">
+      <DependentUpon>frmArticulos.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Formulario\frmVENSUPLIDOR.resx">
       <DependentUpon>frmVENSUPLIDOR.cs</DependentUpon>

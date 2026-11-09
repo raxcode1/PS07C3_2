@@ -16,13 +16,16 @@ namespace PS07C3
                 cnx.Open(); // abre la base de datos
                 string _Query = "SELECT CONTADOR + 1 AS ULTIMO FROM SECUENCIAS WHERE ID = @A1";
 
-                SqlCommand cmd = new SqlCommand(_Query, cnx);  // envia el script al servidor
-                cmd.Parameters.AddWithValue("@A1", _nmID);
-                SqlDataReader rdr = cmd.ExecuteReader();  // ejecuta el query en el servidor
-
-                if (rdr.Read()) // pregunta si el contenedor trajo informacion
+                using (SqlCommand cmd = new SqlCommand(_Query, cnx))  // envia el script al servidor
                 {
-                    return rdr["ULTIMO"].ToString();
+                    cmd.Parameters.AddWithValue("@A1", _nmID);
+                    using (SqlDataReader rdr = cmd.ExecuteReader())  // ejecuta el query en el servidor
+                    {
+                        if (rdr.Read()) // pregunta si el contenedor trajo informacion
+                        {
+                            return rdr["ULTIMO"].ToString();
+                        }
+                    }
                 }
             }
 
@@ -35,11 +38,12 @@ namespace PS07C3
 
             using (SqlConnection cnx = new SqlConnection(cnn.db))
             {
-                SqlCommand cmd = new SqlCommand(_query, cnx);
-                cnx.Open();
-                cmd.Parameters.AddWithValue("@IDCATEGORIA", _categoria);
-
-                cmd.ExecuteNonQuery();
+                using (SqlCommand cmd = new SqlCommand(_query, cnx))
+                {
+                    cnx.Open();
+                    cmd.Parameters.AddWithValue("@IDCATEGORIA", _categoria);
+                    cmd.ExecuteNonQuery();
+                }
             }
         }
 
@@ -78,14 +82,17 @@ namespace PS07C3
 
             using (SqlConnection cnx = new SqlConnection(cnn.db))
             {
-                SqlCommand cmd = new SqlCommand(_query, cnx);
-                cnx.Open();
-                cmd.Parameters.AddWithValue("@A1", _suplidor);
-                SqlDataReader rs = cmd.ExecuteReader();
-
-                if (rs.Read())
+                using (SqlCommand cmd = new SqlCommand(_query, cnx))
                 {
-                    return rs["NombreEmpresa"].ToString();
+                    cnx.Open();
+                    cmd.Parameters.AddWithValue("@A1", _suplidor);
+                    using (SqlDataReader rs = cmd.ExecuteReader())
+                    {
+                        if (rs.Read())
+                        {
+                            return rs["NombreEmpresa"].ToString();
+                        }
+                    }
                 }
             }
 
@@ -98,14 +105,17 @@ namespace PS07C3
 
             using (SqlConnection cnx = new SqlConnection(cnn.db))
             {
-                SqlCommand cmd = new SqlCommand(_query, cnx);
-                cnx.Open();
-                cmd.Parameters.AddWithValue("@A1", _categoria);
-                SqlDataReader rs = cmd.ExecuteReader();
-
-                if (rs.Read())
+                using (SqlCommand cmd = new SqlCommand(_query, cnx))
                 {
-                    return rs["CategoriaNombre"].ToString();
+                    cnx.Open();
+                    cmd.Parameters.AddWithValue("@A1", _categoria);
+                    using (SqlDataReader rs = cmd.ExecuteReader())
+                    {
+                        if (rs.Read())
+                        {
+                            return rs["CategoriaNombre"].ToString();
+                        }
+                    }
                 }
             }
 
@@ -157,6 +167,34 @@ namespace PS07C3
                     {
                         found = true;
                         return rs["NombreDeSucursal"].ToString();
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        public static string SubCategorias_Especifica(string _categoria, string _subcategoria, string _especifica)
+        {
+            string _query = @"SELECT NOMBRE
+                                FROM CATEGORIAS_SUB_ESPECIFICA
+                               WHERE CategoriaId = @A1
+                                 AND SUBCATEGORIA = @A2
+                                 AND ESPECIFICA = @A3";
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            using (SqlCommand cmd = new SqlCommand(_query, cnx))
+            {
+                cmd.Parameters.AddWithValue("@A1", _categoria);
+                cmd.Parameters.AddWithValue("@A2", _subcategoria);
+                cmd.Parameters.AddWithValue("@A3", _especifica);
+                cnx.Open();
+
+                using (SqlDataReader rs = cmd.ExecuteReader())
+                {
+                    if (rs.Read())
+                    {
+                        return rs["NOMBRE"].ToString();
                     }
                 }
             }

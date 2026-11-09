@@ -113,10 +113,10 @@ namespace PS07C3
                 cnx.Open(); // abre la base de datos
                 string _Query = @"SELECT CategoriaId  AS COLUNO, 
                                          SUBCATEGORIA AS COLDOS,
-                                         ESPECIFICA   AS COLTRE
+                                         ESPECIFICA   AS COLTRE,
                                          NOMBRE       AS COLCUA
                                     FROM CATEGORIAS_SUB_ESPECIFICA
-                                   WHERE NOMBRE LIKE = @A1 ORDER BY NOMBRE ASC ";
+                                   WHERE NOMBRE LIKE @A1 ORDER BY NOMBRE ASC ";
 
                 SqlCommand cmd = new SqlCommand(_Query, cnx);  // envia el script al servidor
                 cmd.Parameters.AddWithValue("@A1", "%" + _categoria + "%");

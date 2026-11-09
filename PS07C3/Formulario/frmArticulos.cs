@@ -40,7 +40,7 @@ namespace PS07C3
             ExisteData = false;
 
             txtArticulo.Text = Busco.BuscaUltimoNumero("4");      // Busca el siguiente codigo de articulo
-            picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);  // coloca la imagen segun la ruta que esta en la clase
+            picProducto.Image = Image.FromFile(cnn.rutaImagen);  // coloca la imagen segun la ruta que esta en la clase
 
             txtAltura.Text = "40";  // coloca la altura maxima de las barras 
             txtCopia.Text = "2";    // cantidad de copias a imprimir
@@ -103,9 +103,8 @@ namespace PS07C3
                 if (codigoArticulo != string.Empty)
                 {
                     // Llamamos al metodo del controlador pasandole el codigo
-                    _controller.BuscarUnArticulo(codigoArticulo);
-                    MostrarCodigoBarra(codigoArticulo, txtAltura.Text);
                     ExisteData = _controller.BuscarUnArticulo(codigoArticulo);
+                    MostrarCodigoBarra(codigoArticulo, txtAltura.Text);
                 }
                 else
                 {
@@ -136,7 +135,6 @@ namespace PS07C3
             if (codigoArticulo != string.Empty)
             {
                 // Llamamos al metodo del controlador pasandole el codigo
-                _controller.BuscarUnArticulo(codigoArticulo);
                 ExisteData = _controller.BuscarUnArticulo(codigoArticulo);
             }
             else
@@ -670,7 +668,7 @@ namespace PS07C3
         // 
         // --------------------------------------------------
 
-        public void MostrarArticulos(List<Articulo> articulos)
+        public void MostrarArticulos(List<ArticuloModel> articulos)
         {
             dgvArt.Rows.Clear();
             dgvArt.Refresh();
@@ -693,7 +691,7 @@ namespace PS07C3
             ExisteData = articulos.Count > 0;
         }
 
-        public void MostrarExistencias(List<SucursalStock> existencias)
+        public void MostrarExistencias(List<SucursalStockModel> existencias)
         {
             dgvStock.Rows.Clear();
             dgvStock.Refresh();
@@ -707,7 +705,7 @@ namespace PS07C3
             }
         }
 
-        public void MostrarOfertas(List<Oferta> ofertas)
+        public void MostrarOfertas(List<OfertaModel> ofertas)
         {
             dgvOferta.Rows.Clear();
             dgvOferta.Refresh();
@@ -749,7 +747,7 @@ namespace PS07C3
             lblSucursal.Text = "";
             txtCantidad.Clear();
 
-            picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);
+            picProducto.Image = Image.FromFile(cnn.rutaImagen);
             picBarcode.Image = null;
             txtArticulo.Text = Busco.BuscaUltimoNumero("4"); // busca el siguiente registro a utilizar
 
@@ -781,7 +779,7 @@ namespace PS07C3
 
 
         // ---------------------------------------------------
-        public void MostrarUnArticulo(Articulo prod)
+        public void MostrarUnArticulo(ArticuloModel prod)
         {
             txtArticulo.Text = prod.IdProducto;
             txtNombre.Text = prod.Descripcion;
@@ -807,13 +805,13 @@ namespace PS07C3
                 catch
                 {
                     if (picProducto.Image == null)
-                        picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);
+                        picProducto.Image = Image.FromFile(cnn.rutaImagen);
                 }
             }
             else
             {
                 if (picProducto.Image == null)
-                    picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);
+                    picProducto.Image = Image.FromFile(cnn.rutaImagen);
             }
         }
 
@@ -903,7 +901,7 @@ namespace PS07C3
         private ArticuloModel ObtenerArticuloDesdeFormulario()
         {
             if (picProducto.Image == null)
-                picProducto.Image = Image.FromFile(ruta.imagenPorDefinicion);
+                picProducto.Image = Image.FromFile(cnn.rutaImagen);
 
             byte[] byteArray = ConvertImage.ImageToByArray(picProducto.Image);
 
@@ -911,6 +909,7 @@ namespace PS07C3
             {
                 IdProducto = txtArticulo.Text,
                 Descripcion = txtNombre.Text,
+                Suplidor = txtSuplidor.Text,
                 Costo = Convert.ToDouble(txtCosto.Text),
                 PrecioA = Convert.ToDouble(txtPrecioA.Text),
                 PrecioB = Convert.ToDouble(txtPrecioB.Text),

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
@@ -73,7 +74,7 @@ namespace PS07C3
                                 AND A.PRODUCTONOMBRE LIKE '%' + @A1 + '%' 
                            ORDER BY A.PRODUCTONOMBRE ASC";
 
-            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            using (SqlConnection cxn = new SqlConnection(_connectionString))
             {
                 cxn.Open();  // abre la base de datos
                 using (SqlCommand cmd = new SqlCommand(query, cxn)) // enviamos el script al motor del SQL
@@ -112,7 +113,7 @@ namespace PS07C3
                           LEFT JOIN SUCURSALES B ON B.IDSUCURSAL = A.IDALMACEN 
                               WHERE A.IDPRODUCTO = @A1";
 
-            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            using (SqlConnection cxn = new SqlConnection(_connectionString))
             {
                 cxn.Open(); // abre la conexion
                 using (SqlCommand cmd = new SqlCommand(query, cxn)) // envia el script a motor de la BD
@@ -141,7 +142,7 @@ namespace PS07C3
             var lista = new List<OfertaModel>();
             string query = @"SELECT * FROM ARTICULOS_OFERTAS WHERE IDPRODUCTO = @A1";
 
-            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            using (SqlConnection cxn = new SqlConnection(_connectionString))
             {
                 cxn.Open();
                 using (SqlCommand cmd = new SqlCommand(query, cxn))
@@ -178,7 +179,7 @@ namespace PS07C3
                               WHERE A.IDPRODUCTO = @A1 
                                 AND A.ESTATUS = 1";
 
-            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            using (SqlConnection cxn = new SqlConnection(_connectionString))
             {
                 cxn.Open();
                 using (SqlCommand cmd = new SqlCommand(query, cxn))
@@ -226,7 +227,7 @@ namespace PS07C3
                         LEFT JOIN SUCURSALES B ON B.IDSUCURSAL = A.SUCURSALID 
                         WHERE A.PRODUCTOID = @A1";
 
-            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            using (SqlConnection cxn = new SqlConnection(_connectionString))
             {
                 cxn.Open();
                 using (SqlCommand cmd = new SqlCommand(query, cxn))
@@ -254,7 +255,7 @@ namespace PS07C3
             var lista = new List<OfertaModel>();
             string query = "SELECT * FROM ARTICULOS_OFERTAS WHERE IDPRODUCTO = @A1";
 
-            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            using (SqlConnection cxn = new SqlConnection(_connectionString))
             {
                 cxn.Open();
                 using (SqlCommand cmd = new SqlCommand(query, cxn))
@@ -294,8 +295,8 @@ namespace PS07C3
         {
             string query = @"INSERT INTO PRODUCTOS (
                                          IDPRODUCTO, PRODUCTONOMBRE, COSTO, PRECIOA, PRECIOB, PRECIOC, PRECIOD, PRECIOE, BARCODE, 
-                                         REORDEN, ESTATUS, FOTO, STOCK, IMPUESTO, PrecioPorUnidad) 
-                         VALUES (@A1, @A2, @A3, @A4, @A5, @A6, @A7, @A8, @A9, @A10, @A11, @A12, @A13, @A14, @A15)";
+                                         REORDEN, ESTATUS, FOTO, STOCK, IMPUESTO, PrecioPorUnidad, SUPLIDORID) 
+                         VALUES (@A1, @A2, @A3, @A4, @A5, @A6, @A7, @A8, @A9, @A10, @A11, @A12, @A13, @A14, @A15, @A16)";
 
             using (SqlConnection cxn = new SqlConnection(_connectionString))
             {
@@ -312,10 +313,11 @@ namespace PS07C3
                     cmd.Parameters.AddWithValue("@A9", articulo.BarCode);
                     cmd.Parameters.AddWithValue("@A10", articulo.Reorden);
                     cmd.Parameters.AddWithValue("@A11", articulo.Estatus);
-                    cmd.Parameters.AddWithValue("@A12", articulo.Foto);
+                    cmd.Parameters.Add("@A12", SqlDbType.VarBinary, -1).Value = (object)articulo.Foto ?? DBNull.Value;
                     cmd.Parameters.AddWithValue("@A13", articulo.Stock);
                     cmd.Parameters.AddWithValue("@A14", articulo.Impuesto);
                     cmd.Parameters.AddWithValue("@A15", articulo.PrecioPorUnidad);
+                    cmd.Parameters.AddWithValue("@A16", articulo.Suplidor);
 
                     cxn.Open();
                     cmd.ExecuteNonQuery();
@@ -328,7 +330,7 @@ namespace PS07C3
             string query = @"UPDATE PRODUCTOS 
                                 SET PRODUCTONOMBRE = @A2, COSTO = @A3, PRECIOA = @A4, PRECIOB = @A5, PRECIOC = @A6, 
                                     PRECIOD = @A7, PRECIOE = @A8, REORDEN = @A9, BARCODE = @A10, IMPUESTO = @A11, 
-                                    FOTO = @A12, STOCK = @A13, PrecioPorUnidad = @A15 
+                                    FOTO = @A12, STOCK = @A13, PrecioPorUnidad = @A15, SUPLIDORID = @A16 
                          WHERE IDPRODUCTO = @A1";
 
             using (SqlConnection cxn = new SqlConnection(_connectionString))
@@ -346,9 +348,10 @@ namespace PS07C3
                     cmd.Parameters.AddWithValue("@A9", articulo.Reorden);
                     cmd.Parameters.AddWithValue("@A10", articulo.BarCode);
                     cmd.Parameters.AddWithValue("@A11", articulo.Impuesto);
-                    cmd.Parameters.AddWithValue("@A12", articulo.Foto);
+                    cmd.Parameters.Add("@A12", SqlDbType.VarBinary, -1).Value = (object)articulo.Foto ?? DBNull.Value;
                     cmd.Parameters.AddWithValue("@A13", articulo.Stock);
                     cmd.Parameters.AddWithValue("@A15", articulo.PrecioPorUnidad);
+                    cmd.Parameters.AddWithValue("@A16", articulo.Suplidor);
 
                     cxn.Open();
                     cmd.ExecuteNonQuery();
@@ -388,27 +391,46 @@ namespace PS07C3
             }
         }
 
-        public void GuardarStock(List<SucursalStockModel> listaStock)
+        // Reemplaza el inventario por sucursal del articulo.
+        // Borrado e insercion van en una transaccion: si algo falla, no se pierde el stock anterior.
+        public void GuardarStock(string idProducto, List<SucursalStockModel> listaStock)
         {
-            if (listaStock == null || listaStock.Count == 0) return;
+            if (string.IsNullOrWhiteSpace(idProducto)) return;
 
-            // Borramos el stock del artículo (asumiendo que todos pertenecen al mismo artículo)
-            BorrarStock(listaStock[0].IdProducto);
-
-            string queri = @"INSERT INTO StockSucursal (PRODUCTOID, SUCURSALID, CANTIDAD) 
-                        VALUES (@A1, @A2, @A3)";
+            string borrar = @"DELETE FROM StockSucursal WHERE PRODUCTOID = @A1";
+            string insertar = @"INSERT INTO StockSucursal (PRODUCTOID, SUCURSALID, CANTIDAD) 
+                                VALUES (@A1, @A2, @A3)";
 
             using (SqlConnection cxn = new SqlConnection(_connectionString))
             {
                 cxn.Open();
-                foreach (var stock in listaStock)
+                using (SqlTransaction trx = cxn.BeginTransaction())
                 {
-                    using (SqlCommand cmd = new SqlCommand(queri, cxn))
+                    try
                     {
-                        cmd.Parameters.AddWithValue("@A1", stock.IdProducto);
-                        cmd.Parameters.AddWithValue("@A2", stock.IdSucursal);
-                        cmd.Parameters.AddWithValue("@A3", stock.Stock);
-                        cmd.ExecuteNonQuery();
+                        using (SqlCommand cmd = new SqlCommand(borrar, cxn, trx))
+                        {
+                            cmd.Parameters.AddWithValue("@A1", idProducto);
+                            cmd.ExecuteNonQuery();
+                        }
+
+                        foreach (var stock in listaStock ?? new List<SucursalStockModel>())
+                        {
+                            using (SqlCommand cmd = new SqlCommand(insertar, cxn, trx))
+                            {
+                                cmd.Parameters.AddWithValue("@A1", idProducto);
+                                cmd.Parameters.AddWithValue("@A2", stock.IdSucursal);
+                                cmd.Parameters.AddWithValue("@A3", stock.Stock);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        trx.Commit();
+                    }
+                    catch
+                    {
+                        trx.Rollback();
+                        throw;
                     }
                 }
             }

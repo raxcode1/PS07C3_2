@@ -115,7 +115,7 @@ namespace PS07C3
                                          SUBCATEGORIA AS COLDOS,
                                          NOMBRE       AS COLCUA
                                     FROM CATEGORIAS_SUB
-                                   WHERE NOMBRE LIKE = @A1 ORDER BY NOMBRE ASC ";
+                                   WHERE NOMBRE LIKE @A1 ORDER BY NOMBRE ASC ";
 
                 SqlCommand cmd = new SqlCommand(_Query, cnx);  // envia el script al servidor
                 cmd.Parameters.AddWithValue("@A1", "%" + _categoria + "%");

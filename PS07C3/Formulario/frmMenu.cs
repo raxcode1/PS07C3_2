@@ -218,7 +218,7 @@ namespace PS07C3
 
         private void consultaInventarioToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            using (var frm = new frmProductos())
+            using (var frm = new frmArticulos())
             {
                 frm.ShowDialog(this);
             }
