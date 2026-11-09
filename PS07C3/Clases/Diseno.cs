@@ -145,6 +145,135 @@ namespace PS07C3
             dgv.RowTemplate.Height = 28;
         }
 
+        /// <summary>Rectángulo con esquinas redondeadas (equivale a border-radius en CSS).</summary>
+        public static GraphicsPath RutaRedondeada(Rectangle rect, int radio)
+        {
+            int d = radio * 2;
+            GraphicsPath ruta = new GraphicsPath();
+            ruta.AddArc(rect.X, rect.Y, d, d, 180, 90);
+            ruta.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
+            ruta.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
+            ruta.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
+            ruta.CloseFigure();
+            return ruta;
+        }
+
+        /// <summary>Recorta un control con esquinas redondeadas (suaviza paneles tipo "card").</summary>
+        public static void Redondear(Control control, int radio)
+        {
+            if (control.Width == 0 || control.Height == 0) return;
+
+            Region anterior = control.Region;
+            using (GraphicsPath ruta = RutaRedondeada(new Rectangle(Point.Empty, control.Size), radio))
+            {
+                control.Region = new Region(ruta);
+            }
+            anterior?.Dispose();
+        }
+
+        /// <summary>Sombra difusa debajo de un rectángulo (equivale a box-shadow en CSS).</summary>
+        public static void DibujarSombra(Graphics g, Rectangle rect, int radio)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            for (int i = 1; i <= 10; i++)
+            {
+                Rectangle capa = rect;
+                capa.Inflate(i, i);
+                capa.Offset(0, 6);
+
+                using (GraphicsPath ruta = RutaRedondeada(capa, radio + i))
+                using (SolidBrush brocha = new SolidBrush(Color.FromArgb(7, 0, 0, 0)))
+                {
+                    g.FillPath(brocha, ruta);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Renderer para MenuStrip: barra oscura con texto blanco y
+        /// submenús blancos con resaltado azul claro.
+        /// </summary>
+        public class MenuModerno : ToolStripProfessionalRenderer
+        {
+            public static readonly Color FondoBarra    = Color.FromArgb(30, 41, 59);    // slate-800
+            public static readonly Color HoverBarra    = Color.FromArgb(51, 65, 85);    // slate-700
+            public static readonly Color HoverSubmenu  = Color.FromArgb(219, 234, 254); // blue-100
+            public static readonly Color TextoSubmenu  = Color.FromArgb(15, 23, 42);
+            public static readonly Color TextoInactivo = Color.FromArgb(148, 163, 184);
+
+            public MenuModerno() : base(new ColoresMenu())
+            {
+                RoundedEdges = false;
+            }
+
+            /// <summary>Aplica el estilo completo a un MenuStrip.</summary>
+            public static void Aplicar(MenuStrip menu)
+            {
+                menu.Renderer = new MenuModerno();
+                menu.BackColor = FondoBarra;
+                menu.Font = new Font("Segoe UI", 10F);
+                menu.Padding = new Padding(10, 6, 0, 6);
+            }
+
+            protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+            {
+                ToolStripItem item = e.Item;
+                if (!item.Enabled) return;
+
+                Rectangle rect = new Rectangle(Point.Empty, item.Size);
+
+                if (item.IsOnDropDown)
+                {
+                    if (!item.Selected) return;
+                    rect.Inflate(-4, 0);
+                    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                    using (GraphicsPath ruta = RutaRedondeada(rect, 4))
+                    using (SolidBrush brocha = new SolidBrush(HoverSubmenu))
+                    {
+                        e.Graphics.FillPath(brocha, ruta);
+                    }
+                }
+                else if (item.Selected || item.Pressed)
+                {
+                    using (SolidBrush brocha = new SolidBrush(HoverBarra))
+                    {
+                        e.Graphics.FillRectangle(brocha, rect);
+                    }
+                }
+            }
+
+            protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+            {
+                if (!e.Item.Enabled)
+                    e.TextColor = TextoInactivo;
+                else
+                    e.TextColor = e.Item.IsOnDropDown ? TextoSubmenu : Color.White;
+
+                base.OnRenderItemText(e);
+            }
+
+            protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
+            {
+                e.ArrowColor = e.Item.IsOnDropDown ? TextoSubmenu : Color.White;
+                base.OnRenderArrow(e);
+            }
+
+            private class ColoresMenu : ProfessionalColorTable
+            {
+                public override Color MenuStripGradientBegin => FondoBarra;
+                public override Color MenuStripGradientEnd => FondoBarra;
+                public override Color ToolStripDropDownBackground => Color.White;
+                public override Color ImageMarginGradientBegin => Color.White;
+                public override Color ImageMarginGradientMiddle => Color.White;
+                public override Color ImageMarginGradientEnd => Color.White;
+                public override Color MenuBorder => Color.FromArgb(226, 232, 240);
+                public override Color MenuItemBorder => Color.Transparent;
+                public override Color SeparatorDark => Color.FromArgb(226, 232, 240);
+                public override Color SeparatorLight => Color.White;
+            }
+        }
+
         public static void AgregarSombra(Control parent, Control control)
         {
             Panel sombra = new Panel

@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -18,22 +19,39 @@ namespace PS07C3
             InitializeComponent();
         }
 
+        private static readonly CultureInfo Espanol = CultureInfo.GetCultureInfo("es-ES");
+        private const int RadioCard = 16;
+
         private void timer1_Tick(object sender, EventArgs e)
         {
-            lblHora.Text = DateTime.Now.ToString("hh:mm:ss");
-            lblFecha.Text = DateTime.Now.ToShortDateString();
+            ActualizarReloj();
+        }
+
+        private void ActualizarReloj()
+        {
+            DateTime ahora = DateTime.Now;
+            lblHora.Text = ahora.ToString("hh:mm:ss tt");
+
+            // Ej.: "Lunes, 9 de noviembre de 2026"
+            string fecha = ahora.ToString("dddd, d 'de' MMMM 'de' yyyy", Espanol);
+            lblFecha.Text = char.ToUpper(fecha[0]) + fecha.Substring(1);
         }
 
         private void frmMenu_Load(object sender, EventArgs e)
         {
-            this.Text = "Menu"; // cambiamos el texto del formulario
+            this.Text = "Menú principal"; // cambiamos el texto del formulario
             this.KeyPreview = true; // activa las teclas de funcion
+
+            AplicarEstilo();
+
+            ActualizarReloj();
             timer1.Enabled = true; // activa el relog
 
             // Show company title, user name and sucursal on the menu
             lblTitulo.Text = string.IsNullOrWhiteSpace(cnn.miRNCnombre) ? "Mi Tienda Preferida" : cnn.miRNCnombre;
-            lblNombre.Text = cnn.miNombre;
-            lblSucursal.Text = cnn.miSucursal;
+            lblNombre.Text = string.IsNullOrWhiteSpace(cnn.miNombre) ? "-" : cnn.miNombre;
+            lblSucursal.Text = string.IsNullOrWhiteSpace(cnn.miSucursal) ? "-" : cnn.miSucursal;
+            lblBienvenida.Text = string.IsNullOrWhiteSpace(cnn.miNombre) ? "¡Bienvenido!" : "¡Bienvenido, " + cnn.miNombre + "!";
 
             // Also include sucursal in the title if available
             if (!string.IsNullOrWhiteSpace(cnn.miSucursal))
@@ -43,6 +61,47 @@ namespace PS07C3
 
             AplicarPermiso(cnn.miUsuario);
         }
+
+        #region Estilo
+
+        private void AplicarEstilo()
+        {
+            Estilo.MenuModerno.Aplicar(menuStrip1);   // Clases\Diseno.cs
+            this.DoubleBuffered = true;
+
+            CentrarBienvenida();
+            Estilo.Redondear(pnlBienvenida, RadioCard);
+        }
+
+        /// <summary>Mantiene la tarjeta de bienvenida centrada al redimensionar.</summary>
+        private void CentrarBienvenida()
+        {
+            pnlBienvenida.Location = new Point(
+                Math.Max(0, (pnlCuerpo.ClientSize.Width - pnlBienvenida.Width) / 2),
+                Math.Max(0, (pnlCuerpo.ClientSize.Height - pnlBienvenida.Height) / 2));
+        }
+
+        private void pnlCuerpo_Resize(object sender, EventArgs e)
+        {
+            CentrarBienvenida();
+            pnlCuerpo.Invalidate(); // redibuja la sombra en la nueva posición
+        }
+
+        private void pnlCuerpo_Paint(object sender, PaintEventArgs e)
+        {
+            Estilo.DibujarSombra(e.Graphics, pnlBienvenida.Bounds, RadioCard);
+        }
+
+        private void pnlHeader_Paint(object sender, PaintEventArgs e)
+        {
+            // Línea divisoria inferior (border-bottom)
+            using (Pen linea = new Pen(Color.FromArgb(226, 232, 240)))
+            {
+                e.Graphics.DrawLine(linea, 0, pnlHeader.Height - 1, pnlHeader.Width, pnlHeader.Height - 1);
+            }
+        }
+
+        #endregion
 
         private void AplicarPermiso(string _usuario)
         {
@@ -164,16 +223,6 @@ namespace PS07C3
         {
             frmCajas frm = new frmCajas();
             frm.ShowDialog();
-        }
-
-        private void textBox1_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void lblUsuario_Click(object sender, EventArgs e)
-        {
-
         }
     }
 }
