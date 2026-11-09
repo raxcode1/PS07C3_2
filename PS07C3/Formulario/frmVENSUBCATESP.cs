@@ -19,6 +19,8 @@ namespace PS07C3
         public frmVENSUBCATESP()
         {
             InitializeComponent();
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
             PropiedadesParaDgv();
             InicializaUI();
         }

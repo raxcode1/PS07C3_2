@@ -19,6 +19,23 @@ namespace PS07C3
         public frmVENSUPLIDOR()
         {
             InitializeComponent();
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
+
+            // B5: btnLimpiar y btnSalir estaban conectados a manejadores vacíos.
+            btnLimpiar.Click -= btnLimpiar_Click;
+            btnSalir.Click -= btnSalir_Click;
+            btnLimpiar.Click += (s, e) =>
+            {
+                txtBuscar.Clear();
+                dgv.Rows.Clear();
+                EData = false;
+                var1 = null;
+                var2 = null;
+                txtBuscar.Focus();
+            };
+            btnSalir.Click += (s, e) => { EData = false; this.Close(); };
+
             PropiedadesParaDgv();
             InicializaUI();
         }

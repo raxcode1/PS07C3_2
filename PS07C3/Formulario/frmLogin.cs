@@ -17,6 +17,8 @@ namespace PS07C3
         public frmLogin()
         {
             InitializeComponent();
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
             this.DoubleBuffered = true; // evita parpadeo al pintar el degradado
         }
 

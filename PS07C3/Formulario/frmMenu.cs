@@ -17,6 +17,17 @@ namespace PS07C3
         public frmMenu()
         {
             InitializeComponent();
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
+
+            // B6: no existe un ToolStripMenuItem para el POS en el diseñador;
+            // se crea aquí. El Name se usa para los permisos (UsuarioPermisos).
+            var pOSSToolStripMenuItem = new ToolStripMenuItem("Punto de Venta (POS)")
+            {
+                Name = "pOSSToolStripMenuItem"
+            };
+            pOSSToolStripMenuItem.Click += pOSSToolStripMenuItem_Click;
+            puntoDeVentaToolStripMenuItem.DropDownItems.Insert(0, pOSSToolStripMenuItem);
         }
 
         private static readonly CultureInfo Espanol = CultureInfo.GetCultureInfo("es-ES");

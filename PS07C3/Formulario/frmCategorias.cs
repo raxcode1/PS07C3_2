@@ -23,6 +23,13 @@ namespace PS07C3
         public frmCategorias()
         {
             InitializeComponent();
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
+
+            // B3: el diseñador conecta btnSubCategoria a btnSucursal_Click (vacío).
+            btnSubCategoria.Click -= btnSucursal_Click;
+            btnSubCategoria.Click += btnSubCategoria_Click;
+
             EstiloDGV();
 
             InicializaUI();
