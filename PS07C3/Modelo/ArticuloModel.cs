@@ -110,8 +110,8 @@ namespace PS07C3
             var lista = new List<SucursalStockModel>();  // crea una variable segun el modelo SucursalStock
             string query = @"SELECT B.IDSUCURSAL, B.NOMBREDESUCURSAL, A.CANTIDAD 
                                FROM StockSucursal A 
-                          LEFT JOIN SUCURSALES B ON B.IDSUCURSAL = A.IDALMACEN 
-                              WHERE A.IDPRODUCTO = @A1";
+                          LEFT JOIN SUCURSALES B ON B.IDSUCURSAL = A.SUCURSALID 
+                              WHERE A.PRODUCTOID = @A1";
 
             using (SqlConnection cxn = new SqlConnection(_connectionString))
             {

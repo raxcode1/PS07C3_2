@@ -716,9 +716,9 @@ namespace PS07C3
                 dgvOferta[0, nRow].Value = of.OfertaCantPorCompra.ToString("N2");
                 dgvOferta[1, nRow].Value = of.CantidadOfertada.ToString("N2");
                 dgvOferta[2, nRow].Value = of.FechaDesde;
-                dgvOferta[4, nRow].Value = of.FechaFin;
-                dgvOferta[5, nRow].Value = of.PrecioOferta.ToString("N2");
-                dgvOferta[6, nRow].Value = of.Descuento.ToString("N2");
+                dgvOferta[3, nRow].Value = of.FechaFin;
+                dgvOferta[4, nRow].Value = of.PrecioOferta.ToString("N2");
+                dgvOferta[5, nRow].Value = of.Descuento.ToString("N2");
             }
         }
 
@@ -840,9 +840,9 @@ namespace PS07C3
                 dgvOFER[0, nRow].Value = item.OfertaCantPorCompra.ToString("N2");
                 dgvOFER[1, nRow].Value = item.CantidadOfertada.ToString("N2");
                 dgvOFER[2, nRow].Value = item.FechaDesde;
-                dgvOFER[4, nRow].Value = item.FechaFin;
-                dgvOFER[5, nRow].Value = item.PrecioOferta.ToString("N2");
-                dgvOFER[6, nRow].Value = item.Descuento.ToString("N2");
+                dgvOFER[3, nRow].Value = item.FechaFin;
+                dgvOFER[4, nRow].Value = item.PrecioOferta.ToString("N2");
+                dgvOFER[5, nRow].Value = item.Descuento.ToString("N2");
             }
         }
 
