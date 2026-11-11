@@ -21,6 +21,12 @@ namespace PS07C3
         public double PrecioE { get; set; }
         public string CategoriaNombre { get; set; }
         public double Stock { get; set; }
+        public string Categoria { get; set; }
+        public string SubCategoria { get; set; }
+        public string SubCategoriaEsp { get; set; }
+        public string SubCategoriaNombre { get; set; }
+
+
 
 
         public string Suplidor { get; set; }
@@ -96,7 +102,7 @@ namespace PS07C3
                                 PrecioD = Convert.ToDouble(rdr["PRECIOD"]),
                                 PrecioE = Convert.ToDouble(rdr["PRECIOE"]),
                                 CategoriaNombre = rdr["CategoriaNombre"].ToString(),
-                                Stock = Convert.ToDouble(rdr["Stock"])
+                                Stock = Convert.ToDouble(rdr["Stock"]),
                             });
                         }
                     }
@@ -173,9 +179,25 @@ namespace PS07C3
         {
             string query = @"SELECT A.IDPRODUCTO, A.PRODUCTONOMBRE, A.COSTO, A.PRECIOA, A.PRECIOB, 
                                     A.PRECIOC, A.PRECIOD, A.PRECIOE, A.IMPUESTO, A.STOCK, A.BARCODE, 
-                                    A.FOTO, A.REORDEN, A.SUPLIDORID, B.NOMBREEMPRESA 
+                                    A.FOTO, A.REORDEN, A.SUPLIDORID, B.NOMBREEMPRESA,
+                                    A.CategoriaID,
+                                    C.CategoriaNombre,
+                                    A.SUBCATEGORIA,
+                                    A.SUBCATEGORIA_ESP,
+                                    D.NOMBRE AS SUBCATEGORIA_NOMBRE,
+                                    E.NOMBRE AS SUBCATEGORIA_NOMBRE_ESP
+                                    
                                FROM PRODUCTOS A 
-                          LEFT JOIN PROVEEDORES B ON A.SUPLIDORID = B.IDPROVEEDOR 
+                          LEFT JOIN PROVEEDORES    B ON A.SUPLIDORID = B.IDPROVEEDOR
+
+                          LEFT JOIN CATEGORIAS     C ON A.CategoriaID = C.CategoriaID
+                          LEFT JOIN CATEGORIAS_SUB D ON D.CategoriaID = A.CategoriaID
+                                                   AND D.SUBCATEGORIA = A.SUBCATEGORIA
+
+                          LEFT JOIN CATEGORIAS_SUB_ESPECIFICA E
+                                                    ON E.IDCategoria = A.CategoriaID
+                                                   AND E.SUBCATEGORIA = A.SUBCATEGORIA
+                                                   AND E.ESPECIFICA = A.SUBCATEGORIA_ESP
                               WHERE A.IDPRODUCTO = @A1 
                                 AND A.ESTATUS = 1";
 
@@ -205,7 +227,16 @@ namespace PS07C3
                                 PrecioD = Convert.ToDouble(rcd["PRECIOD"]),
                                 PrecioE = Convert.ToDouble(rcd["PRECIOE"]),
                                 Stock = Convert.ToDouble(rcd["STOCK"]), 
+
+                                Categoria = rcd["CategoriaID"].ToString(),
+
+                                SubCategoria = rcd["SUBCATEGORIA"].ToString(),
+                                SubCategoriaEsp = rcd["SUBCATEGORIA_ESP"].ToString(),
+                                CategoriaNombre = rcd["CategoriaNombre"].ToString(),
+                                SubCategoriaNombre = rcd["SUBCATEGORIA_NOMBRE"].ToString(),
+
                                 Foto = rcd["FOTO"] == DBNull.Value ? null : (byte[])rcd["FOTO"]
+
                             };
                         }
                     }
