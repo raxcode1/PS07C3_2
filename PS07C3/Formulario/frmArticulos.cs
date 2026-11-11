@@ -95,24 +95,22 @@ namespace PS07C3
 
         private void EditaArticulo()
         {
-            // doble clic en un artículo, actualiza las existencias y ofertas
-            if (dgvArt.CurrentRow.Cells[0].Value != null)
-            {
-                string codigoArticulo = dgvArt.CurrentRow.Cells[0].Value.ToString();
+            // Carga el articulo seleccionado en la pestaña "Registra" para verlo / editarlo
+            if (dgvArt.CurrentRow == null || dgvArt.CurrentRow.Cells[0].Value == null)
+                return;
 
-                if (codigoArticulo != string.Empty)
-                {
-                    // Llamamos al metodo del controlador pasandole el codigo
-                    ExisteData = _controller.BuscarUnArticulo(codigoArticulo);
-                    MostrarCodigoBarra(codigoArticulo, txtAltura.Text);
-                }
-                else
-                {
-                    // si el usuario sale del textbox y este esta vacio
-                    _controller.BuscarUnArticulo(string.Empty);
-                    txtArticulo.Text = Busco.BuscaUltimoNumero("4");
-                    ExisteData = false;
-                }
+            string codigoArticulo = dgvArt.CurrentRow.Cells[0].Value.ToString().Trim();
+            if (codigoArticulo == string.Empty)
+                return;
+
+            // Llamamos al metodo del controlador pasandole el codigo
+            ExisteData = _controller.BuscarUnArticulo(codigoArticulo);
+
+            if (ExisteData)
+            {
+                MostrarCodigoBarra(codigoArticulo, txtAltura.Text);
+                tabControl1.SelectedTab = tabPage2;   // ir a "Registra"
+                txtNombre.Focus();
             }
         }
         #endregion
