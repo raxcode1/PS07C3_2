@@ -101,7 +101,7 @@ namespace PS07C3
 
         public static string Categorias(string _categoria)
         {
-            string _query = "SELECT CategoriaNombre FROM CATEGORIAS WHERE CategoriaID = @A1";
+            string _query = "SELECT CategoriaNombre FROM CATEGORIAS WHERE CategoriaID = TRY_CONVERT(int, @A1)";
 
             using (SqlConnection cnx = new SqlConnection(cnn.db))
             {
@@ -126,8 +126,8 @@ namespace PS07C3
         {
             string _query = @"SELECT NOMBRE
                                 FROM CATEGORIAS_SUB
-                               WHERE IDCategoria = @A1
-                                 AND SUBCATEGORIA = @A2";
+                               WHERE TRY_CONVERT(int, IDCATEGORIA)  = TRY_CONVERT(int, @A1)
+                                 AND TRY_CONVERT(int, SUBCATEGORIA) = TRY_CONVERT(int, @A2)";
 
             using (SqlConnection cnx = new SqlConnection(cnn.db))
             using (SqlCommand cmd = new SqlCommand(_query, cnx))
@@ -178,9 +178,9 @@ namespace PS07C3
         {
             string _query = @"SELECT NOMBRE
                                 FROM CATEGORIAS_SUB_ESPECIFICA
-                               WHERE CategoriaId = @A1
-                                 AND SUBCATEGORIA = @A2
-                                 AND ESPECIFICA = @A3";
+                               WHERE TRY_CONVERT(int, IDCATEGORIA)  = TRY_CONVERT(int, @A1)
+                                 AND TRY_CONVERT(int, SUBCATEGORIA) = TRY_CONVERT(int, @A2)
+                                 AND TRY_CONVERT(int, ESPECIFICA)   = TRY_CONVERT(int, @A3)";
 
             using (SqlConnection cnx = new SqlConnection(cnn.db))
             using (SqlCommand cmd = new SqlCommand(_query, cnx))

@@ -25,6 +25,7 @@ namespace PS07C3
         public string SubCategoria { get; set; }
         public string SubCategoriaEsp { get; set; }
         public string SubCategoriaNombre { get; set; }
+        public string SubCategoriaEspNombre { get; set; }
 
 
 
@@ -191,13 +192,15 @@ namespace PS07C3
                           LEFT JOIN PROVEEDORES    B ON A.SUPLIDORID = B.IDPROVEEDOR
 
                           LEFT JOIN CATEGORIAS     C ON A.CategoriaID = C.CategoriaID
-                          LEFT JOIN CATEGORIAS_SUB D ON D.CategoriaID = A.CategoriaID
-                                                   AND D.SUBCATEGORIA = A.SUBCATEGORIA
+                          -- En CATEGORIAS_SUB la categoria se llama IDCATEGORIA y es texto ('01');
+                          -- en PRODUCTOS es numerica (1). TRY_CONVERT las compara como numero.
+                          LEFT JOIN CATEGORIAS_SUB D ON TRY_CONVERT(int, D.IDCATEGORIA)  = A.CategoriaID
+                                                   AND TRY_CONVERT(int, D.SUBCATEGORIA) = A.SUBCATEGORIA
 
                           LEFT JOIN CATEGORIAS_SUB_ESPECIFICA E
-                                                    ON E.IDCategoria = A.CategoriaID
-                                                   AND E.SUBCATEGORIA = A.SUBCATEGORIA
-                                                   AND E.ESPECIFICA = A.SUBCATEGORIA_ESP
+                                                    ON TRY_CONVERT(int, E.IDCATEGORIA)  = A.CategoriaID
+                                                   AND TRY_CONVERT(int, E.SUBCATEGORIA) = A.SUBCATEGORIA
+                                                   AND TRY_CONVERT(int, E.ESPECIFICA)   = A.SUBCATEGORIA_ESP
                               WHERE A.IDPRODUCTO = @A1 
                                 AND A.ESTATUS = 1";
 
@@ -234,6 +237,7 @@ namespace PS07C3
                                 SubCategoriaEsp = rcd["SUBCATEGORIA_ESP"].ToString(),
                                 CategoriaNombre = rcd["CategoriaNombre"].ToString(),
                                 SubCategoriaNombre = rcd["SUBCATEGORIA_NOMBRE"].ToString(),
+                                SubCategoriaEspNombre = rcd["SUBCATEGORIA_NOMBRE_ESP"].ToString(),
 
                                 Foto = rcd["FOTO"] == DBNull.Value ? null : (byte[])rcd["FOTO"]
 
@@ -322,12 +326,24 @@ namespace PS07C3
 
 
         // ----------------------------------------------------------
+        // Convierte el texto de un codigo (categoria, subcategoria, suplidor) al valor
+        // que espera la columna numerica: el entero, o NULL si viene vacio o no es numero.
+        private static object EnteroONull(string valor)
+        {
+            int numero;
+            if (int.TryParse((valor ?? string.Empty).Trim(), out numero))
+                return numero;
+            return DBNull.Value;
+        }
+
         public void Insertar(ArticuloModel articulo)
         {
             string query = @"INSERT INTO PRODUCTOS (
                                          IDPRODUCTO, PRODUCTONOMBRE, COSTO, PRECIOA, PRECIOB, PRECIOC, PRECIOD, PRECIOE, BARCODE, 
-                                         REORDEN, ESTATUS, FOTO, STOCK, IMPUESTO, PrecioPorUnidad, SUPLIDORID) 
-                         VALUES (@A1, @A2, @A3, @A4, @A5, @A6, @A7, @A8, @A9, @A10, @A11, @A12, @A13, @A14, @A15, @A16)";
+                                         REORDEN, ESTATUS, FOTO, STOCK, IMPUESTO, PrecioPorUnidad, SUPLIDORID,
+                                         CategoriaID, SUBCATEGORIA, SUBCATEGORIA_ESP) 
+                         VALUES (@A1, @A2, @A3, @A4, @A5, @A6, @A7, @A8, @A9, @A10, @A11, @A12, @A13, @A14, @A15, @A16,
+                                 @A17, @A18, @A19)";
 
             using (SqlConnection cxn = new SqlConnection(_connectionString))
             {
@@ -348,7 +364,10 @@ namespace PS07C3
                     cmd.Parameters.AddWithValue("@A13", articulo.Stock);
                     cmd.Parameters.AddWithValue("@A14", articulo.Impuesto);
                     cmd.Parameters.AddWithValue("@A15", articulo.PrecioPorUnidad);
-                    cmd.Parameters.AddWithValue("@A16", articulo.Suplidor);
+                    cmd.Parameters.AddWithValue("@A16", EnteroONull(articulo.Suplidor));
+                    cmd.Parameters.AddWithValue("@A17", EnteroONull(articulo.Categoria));
+                    cmd.Parameters.AddWithValue("@A18", EnteroONull(articulo.SubCategoria));
+                    cmd.Parameters.AddWithValue("@A19", EnteroONull(articulo.SubCategoriaEsp));
 
                     cxn.Open();
                     cmd.ExecuteNonQuery();
@@ -361,7 +380,8 @@ namespace PS07C3
             string query = @"UPDATE PRODUCTOS 
                                 SET PRODUCTONOMBRE = @A2, COSTO = @A3, PRECIOA = @A4, PRECIOB = @A5, PRECIOC = @A6, 
                                     PRECIOD = @A7, PRECIOE = @A8, REORDEN = @A9, BARCODE = @A10, IMPUESTO = @A11, 
-                                    FOTO = @A12, STOCK = @A13, PrecioPorUnidad = @A15, SUPLIDORID = @A16 
+                                    FOTO = @A12, STOCK = @A13, PrecioPorUnidad = @A15, SUPLIDORID = @A16,
+                                    CategoriaID = @A17, SUBCATEGORIA = @A18, SUBCATEGORIA_ESP = @A19 
                          WHERE IDPRODUCTO = @A1";
 
             using (SqlConnection cxn = new SqlConnection(_connectionString))
@@ -382,7 +402,10 @@ namespace PS07C3
                     cmd.Parameters.Add("@A12", SqlDbType.VarBinary, -1).Value = (object)articulo.Foto ?? DBNull.Value;
                     cmd.Parameters.AddWithValue("@A13", articulo.Stock);
                     cmd.Parameters.AddWithValue("@A15", articulo.PrecioPorUnidad);
-                    cmd.Parameters.AddWithValue("@A16", articulo.Suplidor);
+                    cmd.Parameters.AddWithValue("@A16", EnteroONull(articulo.Suplidor));
+                    cmd.Parameters.AddWithValue("@A17", EnteroONull(articulo.Categoria));
+                    cmd.Parameters.AddWithValue("@A18", EnteroONull(articulo.SubCategoria));
+                    cmd.Parameters.AddWithValue("@A19", EnteroONull(articulo.SubCategoriaEsp));
 
                     cxn.Open();
                     cmd.ExecuteNonQuery();

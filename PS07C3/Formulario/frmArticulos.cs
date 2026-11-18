@@ -45,7 +45,11 @@ namespace PS07C3
             txtAltura.Text = "40";  // coloca la altura maxima de las barras 
             txtCopia.Text = "2";    // cantidad de copias a imprimir
 
-            MostrarCodigoBarra(txtArticulo.Text, txtAltura.Text);     // Muestra el codigo de barra
+            // El codigo de barra se vuelve a dibujar al cambiar el codigo de barra o la altura
+            txtBarCode.Leave += (s, ev) => ActualizarCodigoBarra();
+            txtAltura.Leave += (s, ev) => ActualizarCodigoBarra();
+
+            ActualizarCodigoBarra();     // Muestra el codigo de barra
         }
 
         private void frmProductos_KeyDown(object sender, KeyEventArgs e)
@@ -108,7 +112,7 @@ namespace PS07C3
 
             if (ExisteData)
             {
-                MostrarCodigoBarra(codigoArticulo, txtAltura.Text);
+                ActualizarCodigoBarra();
                 tabControl1.SelectedTab = tabPage2;   // ir a "Registra"
                 txtNombre.Focus();
             }
@@ -319,14 +323,25 @@ namespace PS07C3
 
         private void btnSubcategoria_Click(object sender, EventArgs e)
         {
+            // Consulta de subcategorias de la categoria digitada
+            frmVENSUBCATEGORIAS frm = new frmVENSUBCATEGORIAS();
+            frm.FiltroCategoria = txtCategoria.Text.Trim();
+            frm.ShowDialog();
 
+            if (frm.EData)
+            {
+                txtCategoria.Text = frm.var1;
+                lblCategoria.Text = Buscar.Categorias(frm.var1);
+                txtSubcategoria.Text = frm.var2;
+                lblSubcategoria.Text = frm.var3;
+            }
         }
 
         private void txtEspecifica_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.F4)
             {
-                btnSubcategoria.PerformClick();
+                btnEspecifica.PerformClick();
             }
         }
 
@@ -345,7 +360,21 @@ namespace PS07C3
 
         private void btnEspecifica_Click(object sender, EventArgs e)
         {
+            // Consulta de subcategorias especificas de la categoria / subcategoria digitadas
+            frmVENSUBCATESP frm = new frmVENSUBCATESP();
+            frm.FiltroCategoria = txtCategoria.Text.Trim();
+            frm.FiltroSubcategoria = txtSubcategoria.Text.Trim();
+            frm.ShowDialog();
 
+            if (frm.EData)
+            {
+                txtCategoria.Text = frm.var1;
+                lblCategoria.Text = Buscar.Categorias(frm.var1);
+                txtSubcategoria.Text = frm.var2;
+                lblSubcategoria.Text = Buscar.SubCategorias(frm.var1, frm.var2);
+                txtEspecifica.Text = frm.var3;
+                lblEspecifica.Text = frm.var4;
+            }
         }
         #endregion
 
@@ -730,6 +759,16 @@ namespace PS07C3
         {
             txtArticulo.Clear();
             txtNombre.Clear();
+
+            txtCategoria.Clear();
+            lblCategoria.Text = "";
+            txtSubcategoria.Clear();
+            lblSubcategoria.Text = "";
+            txtEspecifica.Clear();
+            lblEspecifica.Text = "";
+            txtSuplidor.Clear();
+            lblSuplidor.Text = "";
+
             txtCosto.Clear();
             txtPorciento.Clear();
             txtBarCode.Clear();
@@ -754,6 +793,8 @@ namespace PS07C3
 
             txtAltura.Text = "40";
             txtCopia.Text = "2";
+
+            ActualizarCodigoBarra();   // codigo de barra del siguiente codigo de articulo
 
             LimpiarDetalleOfertas();
 
@@ -783,6 +824,15 @@ namespace PS07C3
             txtNombre.Text = prod.Descripcion;
             txtSuplidor.Text = prod.Suplidor;
             lblSuplidor.Text = prod.NombreEmpresa;
+
+            // Categoria, subcategoria y subcategoria especifica del articulo
+            txtCategoria.Text = prod.Categoria;
+            lblCategoria.Text = prod.CategoriaNombre;
+            txtSubcategoria.Text = prod.SubCategoria;
+            lblSubcategoria.Text = prod.SubCategoriaNombre;
+            txtEspecifica.Text = prod.SubCategoriaEsp;
+            lblEspecifica.Text = prod.SubCategoriaEspNombre;
+
             txtCosto.Text = prod.Costo.ToString();
             txtPorciento.Text = prod.Impuesto.ToString();
             txtBarCode.Text = prod.BarCode;
@@ -793,6 +843,8 @@ namespace PS07C3
             txtPrecioD.Text = prod.PrecioD.ToString();
             txtPrecioE.Text = prod.PrecioE.ToString();
             lblExistencia.Text = prod.Stock.ToString();
+
+            ActualizarCodigoBarra();
 
             if (prod.Foto != null && prod.Foto.Length > 0)
             {
@@ -908,6 +960,9 @@ namespace PS07C3
                 IdProducto = txtArticulo.Text,
                 Descripcion = txtNombre.Text,
                 Suplidor = txtSuplidor.Text,
+                Categoria = txtCategoria.Text.Trim(),
+                SubCategoria = txtSubcategoria.Text.Trim(),
+                SubCategoriaEsp = txtEspecifica.Text.Trim(),
                 Costo = Convert.ToDouble(txtCosto.Text),
                 PrecioA = Convert.ToDouble(txtPrecioA.Text),
                 PrecioB = Convert.ToDouble(txtPrecioB.Text),
@@ -1002,14 +1057,55 @@ namespace PS07C3
         // --------------------------------------------------
         // BARCODE 
         // --------------------------------------------------
+        // Dibuja el codigo de barra del articulo que esta en pantalla.
+        // Codifica el "Codigo de Barra del Articulo" (txtBarCode); si el articulo aun
+        // no tiene uno, usa el codigo interno (txtArticulo).
+        private void ActualizarCodigoBarra()
+        {
+            string codigo = txtBarCode.Text.Trim();
+            if (codigo == string.Empty)
+                codigo = txtArticulo.Text.Trim();
+
+            MostrarCodigoBarra(codigo, txtAltura.Text);
+        }
+
         private void MostrarCodigoBarra(string _codigo, string _altura)
         {
-            long nHeight = long.Parse(_altura);
+            // Altura de las barras: si el campo esta vacio o no es un numero valido se usa 40
+            long nHeight;
+            if (!long.TryParse((_altura ?? string.Empty).Trim(), out nHeight) || nHeight < 10 || nHeight > 200)
+                nHeight = 40;
+
             string sTexto = Convert.ToString(_codigo);
 
-            picBarcode.SizeMode = PictureBoxSizeMode.CenterImage;
             picBarcode.BackColor = Color.White;
-            picBarcode.Image = Code128(sTexto, PrintTextInCode: true, Height: nHeight);
+
+            Bitmap imagen;
+            try
+            {
+                // ModuleWidth = ancho en pixeles de la barra mas fina. Se usa el mayor
+                // (3, 2 o 1) que quepa completo en el cuadro: asi el codigo nunca se
+                // reduce con decimales, que es lo que lo vuelve borroso e ilegible.
+                imagen = null;
+                for (int ancho = 3; ancho >= 1; ancho--)
+                {
+                    if (imagen != null) imagen.Dispose();
+                    imagen = Code128(sTexto, PrintTextInCode: true, Height: nHeight, ModuleWidth: ancho);
+                    if (imagen == null || imagen.Width <= picBarcode.Width) break;
+                }
+            }
+            catch
+            {
+                imagen = null;   // texto que Code128 no puede codificar
+            }
+
+            // Si la imagen no cabe en el cuadro se reduce; si cabe se centra a tamano real
+            if (imagen != null && (imagen.Width > picBarcode.Width || imagen.Height > picBarcode.Height))
+                picBarcode.SizeMode = PictureBoxSizeMode.Zoom;
+            else
+                picBarcode.SizeMode = PictureBoxSizeMode.CenterImage;
+
+            picBarcode.Image = imagen;
         }
 
         public enum Code128SubTypes
@@ -1020,7 +1116,8 @@ namespace PS07C3
         }
 
         public static Bitmap Code128(string _code, Code128SubTypes codeType = Code128SubTypes.CODE128, bool PrintTextInCode = false,
-                                     float Height = 0, bool GenerateChecksum = true, bool ChecksumText = true)
+                                     float Height = 0, bool GenerateChecksum = true, bool ChecksumText = true,
+                                     int ModuleWidth = 1)
         {
             if (_code.Trim() == "")
             {
@@ -1040,6 +1137,26 @@ namespace PS07C3
                 {
                     System.Drawing.Bitmap bm = new System.Drawing.Bitmap(barcode.CreateDrawingImage
                         (System.Drawing.Color.Black, System.Drawing.Color.White));
+
+                    // iTextSharp dibuja cada barra de 1 pixel. Se ensancha sin suavizado
+                    // (NearestNeighbor) para que las barras sigan nitidas y se puedan leer.
+                    // Ademas se deja a cada lado la "zona de silencio" (10 barras finas en
+                    // blanco) que Code 128 exige para que el lector detecte inicio y fin.
+                    if (ModuleWidth >= 1)
+                    {
+                        int margen = 10 * ModuleWidth;
+                        Bitmap ancho = new Bitmap(bm.Width * ModuleWidth + 2 * margen, bm.Height);
+                        using (Graphics ga = Graphics.FromImage(ancho))
+                        {
+                            ga.Clear(Color.White);
+                            ga.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+                            ga.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+                            ga.DrawImage(bm, new Rectangle(margen, 0, bm.Width * ModuleWidth, bm.Height));
+                        }
+                        bm.Dispose();
+                        bm = ancho;
+                    }
+
                     if (PrintTextInCode == false)
                     {
                         return bm;
@@ -1275,15 +1392,7 @@ namespace PS07C3
 
         private void btnActualiza_Click(object sender, EventArgs e)
         {
-            if(txtAltura.Text.Trim() != string.Empty)
-            {
-                long _altura = long.Parse(txtAltura.Text.Trim());
-                string _barra = txtArticulo.Text.ToString();
-
-                picBarcode.SizeMode = PictureBoxSizeMode.CenterImage;
-                picBarcode.BackColor = Color.White;
-                picBarcode .Image = Code128(_barra, PrintTextInCode: true, Height: _altura);
-            }
+            ActualizarCodigoBarra();
         }
 
 

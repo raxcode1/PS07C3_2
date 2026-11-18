@@ -109,3 +109,17 @@ UNION ALL SELECT 'SUCURSALES', COUNT(*), NULL FROM SUCURSALES
 UNION ALL SELECT 'StockSucursal', COUNT(*), NULL FROM StockSucursal
 UNION ALL SELECT 'ARTICULOS_OFERTAS', COUNT(*), NULL FROM ARTICULOS_OFERTAS;
 GO
+
+-- 7) Subcategoria y subcategoria especifica del articulo (agregado 2026-11-13)
+--    ObtenerUnArticulo las muestra en el tab "Registra"; Insertar/Actualizar las guardan.
+IF COL_LENGTH('PRODUCTOS','SUBCATEGORIA') IS NULL
+    ALTER TABLE PRODUCTOS ADD SUBCATEGORIA int NULL;
+IF COL_LENGTH('PRODUCTOS','SUBCATEGORIA_ESP') IS NULL
+    ALTER TABLE PRODUCTOS ADD SUBCATEGORIA_ESP int NULL;
+GO
+-- Subcategoria de los articulos de prueba (solo donde aun esta vacia)
+UPDATE PRODUCTOS
+   SET SUBCATEGORIA = CASE IDPRODUCTO WHEN '1' THEN 1 WHEN '2' THEN 2 WHEN '3' THEN 3
+                                      WHEN '4' THEN 2 WHEN '5' THEN 4 WHEN '6' THEN 2 WHEN '8' THEN 3 END
+ WHERE SUBCATEGORIA IS NULL AND IDPRODUCTO IN ('1','2','3','4','5','6','8');
+GO
