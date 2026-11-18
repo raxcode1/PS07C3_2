@@ -623,7 +623,7 @@
             this.Name = "frmPVTA";
             this.Text = "frmPVTA";
             this.Load += new System.EventHandler(this.frmPVTA_Load);
-            this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.frmPVTA_KeyDown);
+            this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtProducto_KeyDown);
             ((System.ComponentModel.ISupportInitialize)(this.dgv)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();

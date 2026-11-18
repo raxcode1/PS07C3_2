@@ -47,37 +47,37 @@
             // lblCodigo
             // 
             this.lblCodigo.AutoSize = true;
-            this.lblCodigo.Location = new System.Drawing.Point(64, 109);
+            this.lblCodigo.Location = new System.Drawing.Point(58, 109);
             this.lblCodigo.Name = "lblCodigo";
-            this.lblCodigo.Size = new System.Drawing.Size(51, 20);
+            this.lblCodigo.Size = new System.Drawing.Size(59, 20);
             this.lblCodigo.TabIndex = 1;
-            this.lblCodigo.Text = "label1";
+            this.lblCodigo.Text = "Codigo";
             // 
             // lblPrecio
             // 
             this.lblPrecio.AutoSize = true;
-            this.lblPrecio.Location = new System.Drawing.Point(64, 140);
+            this.lblPrecio.Location = new System.Drawing.Point(58, 139);
             this.lblPrecio.Name = "lblPrecio";
-            this.lblPrecio.Size = new System.Drawing.Size(51, 20);
+            this.lblPrecio.Size = new System.Drawing.Size(53, 20);
             this.lblPrecio.TabIndex = 2;
-            this.lblPrecio.Text = "label2";
+            this.lblPrecio.Text = "Precio";
             // 
             // lblNombre
             // 
             this.lblNombre.AutoSize = true;
-            this.lblNombre.Location = new System.Drawing.Point(64, 176);
+            this.lblNombre.Location = new System.Drawing.Point(58, 176);
             this.lblNombre.Name = "lblNombre";
-            this.lblNombre.Size = new System.Drawing.Size(51, 20);
+            this.lblNombre.Size = new System.Drawing.Size(65, 20);
             this.lblNombre.TabIndex = 3;
-            this.lblNombre.Text = "label3";
+            this.lblNombre.Text = "Nombre";
             // 
             // btnAgregar
             // 
             this.btnAgregar.Location = new System.Drawing.Point(53, 199);
             this.btnAgregar.Name = "btnAgregar";
-            this.btnAgregar.Size = new System.Drawing.Size(75, 23);
+            this.btnAgregar.Size = new System.Drawing.Size(76, 36);
             this.btnAgregar.TabIndex = 4;
-            this.btnAgregar.Text = "button1";
+            this.btnAgregar.Text = "Agregar";
             this.btnAgregar.UseVisualStyleBackColor = true;
             // 
             // UserControl_Articulo

@@ -24,6 +24,130 @@ namespace PS07C3
             AplicarEstiloModerno();
         }
 
+        private void BorrarLinea()
+        {
+            int CuantasLineasTengo = Convert.ToInt32(dgv.RowCount);
+
+            if (CuantasLineasTengo == 1)
+            {
+                dgv.Rows.RemoveAt(dgv.RowCount - 1); // se utiliza cuando te queda una sola linea
+            }
+            else
+            {
+                dgv.Rows.Remove(dgv.CurrentRow);  // utilizada cuando tienes varias linea
+            }
+        }
+
+        private void BuscarArticulo(string codigo)
+        {
+            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            {
+                cxn.Open();
+                string query = "SELECT ProductoNombre, PrecioE FROM Productos WHERE IDProducto = @IDProducto AND Estatus = 1";
+
+                using (SqlCommand cmd = new SqlCommand(query, cxn))
+                {
+                    cmd.Parameters.AddWithValue("@IDProducto", codigo);
+
+                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        if (dr.Read())
+                        {
+                            _Descripcion = dr["ProductoNombre"].ToString();
+                            _Precio = dr["PrecioE"].ToString();
+
+                            // Si el campo de cantidad está vacío o es inválido por defecto ponemos "1"
+                            if (string.IsNullOrEmpty(txtCantidad.Text) || txtCantidad.Text == "0")
+                            {
+                                txtCantidad.Text = "1";
+                            }
+
+                            _impuesto = Busco.BuscarImpuesto(codigo);
+
+                            // Inserta automáticamente la línea en el DataGridView
+                            InsertaLinea();
+                        }
+                        else
+                        {
+                            MessageBox.Show("El artículo no existe o está inactivo.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            txtProducto.Clear();
+                            txtProducto.Focus();
+                        }
+                    }
+                }
+            }
+        }
+
+        private void dgv_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (_autorizado == false)
+                return;
+
+            if (dgv.RowCount > 0)
+            {
+                _autorizado = false;
+
+                txtProducto.Text = dgv.CurrentRow.Cells[4].Value.ToString();
+                txtCantidad.Text = dgv.CurrentRow.Cells[1].Value.ToString();
+
+                BorrarLinea();
+                UpdateTotales();
+            }
+        }
+
+        private void dgv_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (_autorizado == false)
+                return;
+
+            if (e.KeyCode == Keys.Delete)
+            {
+                if (dgv.CurrentRow != null && dgv.RowCount > 0)
+                {
+                    _autorizado = false;
+
+                    BorrarLinea();
+                    UpdateTotales();
+                }
+            }
+        }
+
+        private void txtProducto_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtCantidad, txtProducto);
+        }
+
+        private void txtProducto_Leave(object sender, EventArgs e)
+        {
+            if (txtProducto.Text.Trim() != string.Empty)
+            {
+                BuscarArticulo(txtProducto.Text); // metodo para buscar el articulo en la tabla
+            }
+        }
+
+        
+
+        private void txtProducto_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.F4)
+            {
+                btnF4.PerformClick();
+            }
+        }
+
+        private void txtCantidad_KeyPress(object sender, KeyPressEventArgs e)
+        {
+            Txt.Avanza(e, txtProducto, txtCantidad);
+        }
+
+        private void txtCantidad_Leave(object sender, EventArgs e)
+        {
+            if (txtCantidad.Text.Trim() != string.Empty)
+            {
+                InsertaLinea();
+            }
+        }
+
         double _impuesto;
         string _CodigoArticulo = "";
         string _Descripcion = "";
@@ -61,9 +185,11 @@ namespace PS07C3
             cnn.miCteContado = Busco.ClienteAlContado("1");
             _almacen = cnn.miSucursal;
 
-            CargarArticulosFavoritos();
-
             PrintDocument pd = new PrintDocument();
+
+            CargarCategoria();
+            CargarArticulosFavoritos();
+            
         }
 
         private void frmPVTA_KeyDown(object sender, KeyEventArgs e)
@@ -93,7 +219,7 @@ namespace PS07C3
                 cxn.Open();
                 string query =
                     @"SELECT CategoriaID, CategoriaNombre
-                   FROM Categoria
+                   FROM Categorias
                       ORDER BY CategoriaNombre ASC";
 
                 using (SqlCommand cmd = new SqlCommand(query, cxn))
@@ -395,30 +521,7 @@ namespace PS07C3
 
 
 
-        private void txtProducto_KeyPress(object sender, KeyPressEventArgs e)
-        {
-
-        }
-
-        private void txtProducto_Leave(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtCantidad_KeyPress(object sender, KeyPressEventArgs e)
-        {
-
-        }
-
-        private void txtCantidad_Leave(object sender, EventArgs e)
-        {
-
-        }
-
-        private void dgv_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
+        
 
         private void btnF4_Click(object sender, EventArgs e)
         {

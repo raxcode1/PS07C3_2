@@ -377,12 +377,21 @@ namespace PS07C3
 
         public void Actualizar(ArticuloModel articulo)
         {
-            string query = @"UPDATE PRODUCTOS 
-                                SET PRODUCTONOMBRE = @A2, COSTO = @A3, PRECIOA = @A4, PRECIOB = @A5, PRECIOC = @A6, 
-                                    PRECIOD = @A7, PRECIOE = @A8, REORDEN = @A9, BARCODE = @A10, IMPUESTO = @A11, 
-                                    FOTO = @A12, STOCK = @A13, PrecioPorUnidad = @A15, SUPLIDORID = @A16,
-                                    CategoriaID = @A17, SUBCATEGORIA = @A18, SUBCATEGORIA_ESP = @A19 
-                         WHERE IDPRODUCTO = @A1";
+            string query = @"UPDATE PRODUCTOS SET 
+                        PRODUCTONOMBRE = @A2, 
+                        COSTO = @A3, 
+                        PRECIOA = @A4, 
+                        PRECIOB = @A5, 
+                        PRECIOC = @A6, 
+                        PRECIOD = @A7, 
+                        PRECIOE = @A8, 
+                        REORDEN = @A9, 
+                        BARCODE = @A10, 
+                        IMPUESTO = @A11, 
+                        FOTO = @A12, 
+                        STOCK = @A13, 
+                        PrecioPorUnidad = @A15 
+                     WHERE IDPRODUCTO = @A1";
 
             using (SqlConnection cxn = new SqlConnection(_connectionString))
             {
@@ -399,13 +408,19 @@ namespace PS07C3
                     cmd.Parameters.AddWithValue("@A9", articulo.Reorden);
                     cmd.Parameters.AddWithValue("@A10", articulo.BarCode);
                     cmd.Parameters.AddWithValue("@A11", articulo.Impuesto);
-                    cmd.Parameters.Add("@A12", SqlDbType.VarBinary, -1).Value = (object)articulo.Foto ?? DBNull.Value;
                     cmd.Parameters.AddWithValue("@A13", articulo.Stock);
                     cmd.Parameters.AddWithValue("@A15", articulo.PrecioPorUnidad);
-                    cmd.Parameters.AddWithValue("@A16", EnteroONull(articulo.Suplidor));
-                    cmd.Parameters.AddWithValue("@A17", EnteroONull(articulo.Categoria));
-                    cmd.Parameters.AddWithValue("@A18", EnteroONull(articulo.SubCategoria));
-                    cmd.Parameters.AddWithValue("@A19", EnteroONull(articulo.SubCategoriaEsp));
+
+                    SqlParameter imagen = new SqlParameter("@A12", SqlDbType.VarBinary, -1);
+                    if (articulo.Foto != null && articulo.Foto.Length > 0)
+                    {
+                        imagen.Value = articulo.Foto;
+                    }
+                    else
+                    {
+                        imagen.Value = DBNull.Value;
+                    }
+                    cmd.Parameters.Add(imagen);
 
                     cxn.Open();
                     cmd.ExecuteNonQuery();
