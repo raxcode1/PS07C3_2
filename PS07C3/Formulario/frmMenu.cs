@@ -203,7 +203,7 @@ namespace PS07C3
 
         private void pOSSToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            frmPOS frm = new frmPOS();
+            frmPVTA frm = new frmPVTA();
             frm.ShowDialog();
         }
 
@@ -234,6 +234,11 @@ namespace PS07C3
         {
             frmCajas frm = new frmCajas();
             frm.ShowDialog();
+        }
+
+        private void puntoDeVentaToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+ 
         }
     }
 }

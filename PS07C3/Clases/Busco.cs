@@ -77,5 +77,53 @@ namespace PS07C3
             return string.Empty;
         }
 
+        public static string ClienteAlContado(string articulo)
+        {
+            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            {
+                cxn.Open(); // abre la base de datos
+
+                string query = @"SELECT * FROM INFOCIA WHERE IDINFOCIA = @A1";
+
+                SqlCommand cmd = new SqlCommand(query, cxn);
+                cmd.Parameters.AddWithValue("@A1", articulo);
+                SqlDataReader dr = cmd.ExecuteReader();
+
+                if (dr.Read())
+                {
+                    cnn.miRnc = dr["RNC"].ToString();
+                    cnn.miDireccion = dr["Direccion"].ToString();
+                    cnn.miTelefono = dr["Telefono"].ToString();
+                    cnn.miRNCnombre = dr["CIANombre"].ToString();
+                    cnn.miCteContado = dr["ClienteContado"].ToString();
+                    
+                    return dr["ClienteContado"].ToString();
+                }
+            }
+
+            return null;
+        }
+
+        public static double BuscarImpuesto(string _articulo)
+        {
+            string _script = @"
+                        SELECT TOP 1 Impuesto
+                            FROM PRODUCTOS
+                        WHERE (IDProducto = @A1 OR BarCode = @A1)";
+
+            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            {
+                cxn.Open();
+                SqlCommand cmd = new SqlCommand(_script, cxn);
+                cmd.Parameters.AddWithValue("@A1", _articulo);
+                SqlDataReader rcd = cmd.ExecuteReader();
+
+                if (rcd.Read())
+                {
+                    return Convert.ToDouble(rcd["Impuesto"]); // devuelve la tasa de impuesto a cobrar
+                }    
+            }
+            return 0; // Si no encuentra el codigo devuelve tasa cero
+        }
     }
 }
