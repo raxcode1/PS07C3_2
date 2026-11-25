@@ -540,7 +540,19 @@ namespace PS07C3
 
         private void btnF2_Click(object sender, EventArgs e)
         {
+            if (lblTotalPagar.Text != string.Empty)
+            {
+                frmPays frmPays = new frmPays(lblSubTotal.Text, lblImpuesto.Text, lblTotalPagar.Text);
+                frmPays.ShowDialog();
 
+                if (frmPays.EPago == true)
+                {
+                    _MetodoPago = frmPays.vtaMetodoPago; // agregar
+
+                    lblPago.Text = Convert.ToDecimal(frmPays.vtaPago).ToString("F2");
+                    lblDevuelta.Text = Convert.ToDecimal(frmPays.vtaDevuelta).ToString("F2");
+                }
+            }
         }
 
         private void btnF6_Click(object sender, EventArgs e)
@@ -555,7 +567,13 @@ namespace PS07C3
 
         private void btnF8_Click(object sender, EventArgs e)
         {
-
+            if (lblTotalPagar.Text.Trim() != string.Empty)
+            {
+                //if (lblPage.Text.Trim() != string.Empty)
+                //{
+                    Vender();
+                //}
+            }
         }
 
         private void btnF3_Click(object sender, EventArgs e)
@@ -576,6 +594,307 @@ namespace PS07C3
         private void btnF5_Click(object sender, EventArgs e)
         {
             SeleccionaCboCategorias();
+        }
+
+        private void Vender()
+        {
+            if (dgv.Rows.Count == 0)
+            {
+                MessageBox.Show("No hay productos en la venta.");
+                return;
+            }
+            using (SqlConnection conn = new SqlConnection(cnn.db))
+            {
+                conn.Open();
+
+                using (SqlTransaction tran = conn.BeginTransaction())
+                {
+                    //try
+                    //{
+                    decimal subtotal = Convert.ToDecimal(ft_Subtotal);
+                    decimal impuesto = Convert.ToDecimal(ft_Impuesto);
+                    decimal total = Convert.ToDecimal(ft_Total);
+
+                    string _factura = Busco.BuscaUltimoNumero("2");
+                    string factura = Convert.ToInt32(_factura).ToString("D10");
+                    string fVenta = DateTime.Now.ToString("yyyyMMdd");
+
+                    // Ventas.ClienteID es FK a Clientes.RecordID (identity), no al código del cliente
+                    int clienteRecordId;
+                    using (SqlCommand cmdCte = new SqlCommand(
+                        "SELECT RecordID FROM Clientes WHERE ClienteID = @codigo", conn, tran))
+                    {
+                        cmdCte.Parameters.AddWithValue("@codigo", cnn.miCteContado ?? string.Empty);
+                        object r = cmdCte.ExecuteScalar();
+                        if (r == null || r == DBNull.Value)
+                        {
+                            tran.Rollback();
+                            MessageBox.Show($"El cliente '{cnn.miCteContado}' no existe en la tabla Clientes. Regístrelo antes de vender.");
+                            return;
+                        }
+                        clienteRecordId = Convert.ToInt32(r);
+                    }
+
+                    string insertVenta = @"
+                        INSERT INTO Ventas (
+                            Fecha, Subtotal, Impuesto, Total, IDCLIENTE, MetodoPago, 
+                            ClienteId, Factura, FechaVenta, UsuarioID, IDSUCURSAL, IDCAJA) 
+                        VALUES (
+                            GETDATE(), @subtotal, @impuesto, @total, @cte, @mtPago, 
+                            @cteId, @vtaID, @fvta, @uid, @sucursal, @caja);
+                        SELECT SCOPE_IDENTITY();";
+
+                    using (SqlCommand cmdVenta = new SqlCommand(insertVenta, conn, tran))
+                    {
+                        cmdVenta.Parameters.AddWithValue("@subtotal", subtotal);
+                        cmdVenta.Parameters.AddWithValue("@impuesto", impuesto);
+                        cmdVenta.Parameters.AddWithValue("@total", total);
+                        cmdVenta.Parameters.AddWithValue("@cte", cnn.miCteContado);
+                        cmdVenta.Parameters.AddWithValue("@mtPago", _MetodoPago);
+                        cmdVenta.Parameters.AddWithValue("@cteId", clienteRecordId);
+                        cmdVenta.Parameters.AddWithValue("@vtaID", factura);
+                        cmdVenta.Parameters.AddWithValue("@fvta", fVenta);
+                        cmdVenta.Parameters.AddWithValue("@uid", cnn.miIdUsuario); // agregado
+                        cmdVenta.Parameters.AddWithValue("@sucursal", cnn.miSucursal);
+                        cmdVenta.Parameters.AddWithValue("@caja", cnn.miCaja);
+
+                        object result = cmdVenta.ExecuteScalar();
+                        if (result == null || result == DBNull.Value)
+                        {
+                            throw new Exception("La tabla Ventas no devolvió un ID (falta columna IDENTITY).");
+                        }
+                        int recordID = Convert.ToInt32(result);
+
+                        foreach (DataGridViewRow row in dgv.Rows)
+                        {
+                            if (row.IsNewRow) continue;
+
+                            int prodId = Convert.ToInt32(row.Cells["E"].Value);
+                            decimal cant = Convert.ToDecimal(row.Cells["B"].Value);
+                            decimal precio = Convert.ToDecimal(row.Cells["C"].Value);
+                            decimal subDetalle = Convert.ToDecimal(row.Cells["D"].Value);
+
+                            string insertDetalle = @"
+                                INSERT INTO VentasDetalle (recordID, ProductoID, Cantidad, PrecioUnitario, Subtotal, Factura)
+                                VALUES (@recordID, @productoID, @cantidad, @precio, @subtotal, @ventaID)";
+
+                            using (SqlCommand cmdDetalle = new SqlCommand(insertDetalle, conn, tran))
+                            {
+                                cmdDetalle.Parameters.AddWithValue("@recordID", recordID);
+                                cmdDetalle.Parameters.AddWithValue("@productoID", prodId);
+                                cmdDetalle.Parameters.AddWithValue("@cantidad", cant);
+                                cmdDetalle.Parameters.AddWithValue("@precio", precio);
+                                cmdDetalle.Parameters.AddWithValue("@subtotal", subDetalle);
+                                cmdDetalle.Parameters.AddWithValue("@ventaID", factura);
+
+                                cmdDetalle.ExecuteNonQuery();
+                            }
+
+                            string updateStock = @"
+                                UPDATE StockSucursal
+                                SET Cantidad = Cantidad - @cantidad
+                                WHERE ProductoID = @productoID 
+                                AND SUCURSALID = @Sucursal";
+
+                            using (SqlCommand cmdStock = new SqlCommand(updateStock, conn, tran))
+                            {
+                                cmdStock.Parameters.AddWithValue("@cantidad", cant);
+                                cmdStock.Parameters.AddWithValue("@productoID", prodId);
+                                cmdStock.Parameters.AddWithValue("@Sucursal", cnn.miSucursal);
+
+                                cmdStock.ExecuteNonQuery();
+                            }
+                        }
+
+                        tran.Commit();
+
+                        ActualizaSecuenciaFactura(factura);
+                        ImprimirTicketCompleto(recordID, "ncf", (double)total);
+
+                        MessageBox.Show("Venta procesada correctamente.");
+                        LimpiarFormulario();
+                    }
+                    //}
+                    //catch (Exception ex)
+                    //{
+                    //    tran.Rollback();
+                    //    MessageBox.Show("Error al procesar venta: " + ex.Message);
+                    //}
+                }
+            }
+
+        }
+
+        private void ActualizaSecuenciaFactura(string factura)
+        {
+            using (SqlConnection cxn = new SqlConnection(cnn.db))
+            {
+                cxn.Open();
+                string query = @"UPDATE SECUENCIAS SET CONTADOR = @A1 WHERE ID = @A2";
+
+                SqlCommand cmd = new SqlCommand(query, cxn);
+                cmd.Parameters.AddWithValue("@A1", factura);
+                cmd.Parameters.AddWithValue("@A2", "2");
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        //private void FacturaElectronica(int ventaID, double total)
+        //{
+        //    try
+        //    {
+        //        int sucursalID = Convert.ToInt32(cnn.miSucursal);
+        //        string tipoNCF = "B01";
+        //        string cliente = "CONSUMIDOR FINAL";
+
+        //        // Generar NCF
+        //        string ncf = NCFService.GenerarNCF(sucursalID, tipoNCF);
+
+        //        // Generar XML base
+        //        string xmlGenerado = XMLFactura.GenerarXML(ncf, cliente, total);
+
+        //        // Firmar XML
+        //        string xmlFirmado = firmaDigital.FirmarXML(
+        //            xmlGenerado, @"C:\Certificado\certificado.pfx", "password");
+
+        //        // Guardar XML
+        //        string rutaXML = Path.Combine(Application.StartupPath, $"eCF_{ncf}.xml");
+
+        //        File.WriteAllText(rutaXML, xmlFirmado);
+
+        //        // Enviar a DGII
+        //        var respuestaDGII = DGIIService.Enviar(xmlFirmado);
+
+        //        string trackId = respuestaDGII.TrackId;
+        //        string estado = respuestaDGII.Estado;
+        //        string mensaje = respuestaDGII.Mensaje;
+
+        //        // Guardar en BD
+        //        using (SqlConnection conn = new SqlConnection(cnn.db))
+        //        {
+        //            conn.Open();
+
+        //            string insert = @"
+        //            INSERT INTO FacturaElectronica
+        //            (VentaID, NCF, Total, TrackID, EstadoDGII, RutaXML)
+        //            VALUES
+        //            (@ventaID, @ncf, @total, @trackId, @estado, @rutaXML)";
+
+        //            SqlCommand cmd = new SqlCommand(insert, conn);
+        //            cmd.Parameters.AddWithValue("@ventaID", ventaID);
+        //            cmd.Parameters.AddWithValue("@ncf", ncf);
+        //            cmd.Parameters.AddWithValue("@total", total);
+        //            cmd.Parameters.AddWithValue("@trackId", trackId);
+        //            cmd.Parameters.AddWithValue("@estado", estado);
+        //            cmd.Parameters.AddWithValue("@rutaXML", rutaXML);
+
+        //            cmd.ExecuteNonQuery();
+        //        }
+
+        //        // Generar QR
+        //        string qrData = $"https://ecf.dgii.gov.do/TesteCF/Consulta?t={trackId}";
+        //        qrImagenGlobal = QRService.GenerarQR(qrData);
+
+
+        //        // ImprimirTicketCompleto(ventaID, ncf, total);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        MessageBox.Show("Error en Factura Electrónica: " + ex.Message);
+        //    }
+        //}
+
+
+        private void ImprimirTicketCompleto(int ventaID, string ncf, double total)
+        {
+            PrintDocument pd = new PrintDocument();
+
+            pd.PrintPage += (s, e) =>
+            {
+                float y = 10;
+                Font font = new Font("Consolas", 9);
+
+                e.Graphics.DrawString($"{cnn.miRNCnombre}", font, Brushes.Black, 10, y);
+                y += 18;
+                e.Graphics.DrawString($"RNC: {cnn.miRnc}", font, Brushes.Black, 10, y);
+                y += 18;
+                e.Graphics.DrawString($"Direccion: {cnn.miDireccion}", font, Brushes.Black, 10, y);
+                y += 18;
+                e.Graphics.DrawString($"Telefono: {cnn.miTelefono}", font, Brushes.Black, 10, y);
+                y += 18;
+
+                e.Graphics.DrawString("NCF: " + ncf, font, Brushes.Black, 10, y);
+                y += 18;
+                e.Graphics.DrawString("Factura #: " + ventaID, font, Brushes.Black, 10, y);
+                y += 18;
+                e.Graphics.DrawString("Fecha: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm"), font, Brushes.Black, 10, y);
+                y += 18;
+
+                e.Graphics.DrawString("--------------------------------", font, Brushes.Black, 10, y);
+                y += 18;
+
+                // recorrer datagridview
+                foreach (DataGridViewRow row in dgv.Rows)
+                {
+                    if (row.IsNewRow) continue;
+
+                    string desc = row.Cells[0].Value?.ToString();
+                    string cant = row.Cells[1].Value?.ToString();
+                    string precio = Convert.ToDouble(row.Cells[2].Value).ToString("F2");
+                    string totalLinea = Convert.ToDouble(row.Cells[3].Value).ToString("F2");
+
+                    string linea = $"{desc,-10} {cant,4} {precio,6} {totalLinea,7}";
+
+                    e.Graphics.DrawString(linea, font, Brushes.Black, 10, y);
+                    y += 18;
+                }
+
+                y += 10;
+                e.Graphics.DrawString("--------------------------------", font, Brushes.Black, 10, y);
+                y += 18;
+
+                e.Graphics.DrawString("TOTAL: RD$ " + total.ToString("F2"), font, Brushes.Black, 10, y);
+                y += 25;
+
+                // QR
+                if (qrImagenGlobal != null)
+                {
+                    e.Graphics.DrawImage(qrImagenGlobal, 40, y, 120, 120);
+                    y += 130;
+                }
+
+                e.Graphics.DrawString("e-CF válido según DGII", font, Brushes.Black, 10, y);
+                y += 18;
+
+                e.Graphics.DrawString("Gracias por su compra", font, Brushes.Black, 10, y);
+            };
+
+            pd.Print();
+        }
+
+        private void LimpiarFormulario()
+        {
+            txtCantidad.Clear();
+            txtProducto.Clear();
+            txtBuscarNombre.Clear();
+
+            _CodigoArticulo = "";
+            _Descripcion = "";
+            _Precio = "";
+
+            lblDescuento.Text = "";
+            lblDevuelta.Text = "";
+            lblImpuesto.Text = "";
+            lblOtros.Text = "";
+            lblPago.Text = "";
+            lblSubTotal.Text = "";
+            lblTotalPagar.Text = "";
+
+            _impuesto = 0;
+            _autorizado = false;
+
+            dgv.Rows.Clear();
+            dgv.Refresh();
         }
 
 

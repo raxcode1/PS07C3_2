@@ -12,6 +12,8 @@ namespace PS07C3
         public static string rutaImagen = "C:\\Users\\Administrador\\source\\repos\\PS07C3\\Imagen\\imagenProgramacion.png";
         public static string miSucursal;
         public static string miUsuario;
+        public static string miIdUsuario;
+        public static string miIdCaja;
         public static string miNombre;
         public static string miCaja;
         public static string miCteContado;

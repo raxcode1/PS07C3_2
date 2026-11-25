@@ -54,6 +54,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Formulario\frmPays.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmPays.Designer.cs">
+      <DependentUpon>frmPays.cs</DependentUpon>
+    </Compile>
     <Compile Include="Formulario\frmPVTA.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -169,6 +175,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Formulario\frmArticulos.resx">
       <DependentUpon>frmArticulos.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formulario\frmPays.resx">
+      <DependentUpon>frmPays.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Formulario\frmPVTA.resx">
       <DependentUpon>frmPVTA.cs</DependentUpon>

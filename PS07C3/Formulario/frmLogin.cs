@@ -150,6 +150,9 @@ namespace PS07C3
                 _storedPassword = _usuario.Clave ?? string.Empty;
                 cnn.miSucursal = _usuario.Sucursal;
                 cnn.miUsuario = _usuario.Users;
+                cnn.miIdUsuario = _usuario.IdUsers;
+                cnn.miIdCaja = _usuario.IdCaja;
+                cnn.miCaja = _usuario.IdCaja;
                 cnn.miNombre = _usuario.Nombre;
                 // mark that user exists; still try to fetch company info
                 ExisteData = true;
