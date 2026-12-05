@@ -28,6 +28,14 @@ namespace PS07C3
             };
             pOSSToolStripMenuItem.Click += pOSSToolStripMenuItem_Click;
             puntoDeVentaToolStripMenuItem.DropDownItems.Insert(0, pOSSToolStripMenuItem);
+
+            // Maestro de clientes (frmClientes)
+            var clientesToolStripMenuItem = new ToolStripMenuItem("Clientes")
+            {
+                Name = "clientesToolStripMenuItem"
+            };
+            clientesToolStripMenuItem.Click += clientesToolStripMenuItem_Click;
+            puntoDeVentaToolStripMenuItem.DropDownItems.Insert(1, clientesToolStripMenuItem);
         }
 
         private static readonly CultureInfo Espanol = CultureInfo.GetCultureInfo("es-ES");
@@ -199,6 +207,14 @@ namespace PS07C3
         private void salirToolStripMenuItem_Click(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void clientesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using (var frm = new frmClientes())
+            {
+                frm.ShowDialog(this);
+            }
         }
 
         private void pOSSToolStripMenuItem_Click(object sender, EventArgs e)

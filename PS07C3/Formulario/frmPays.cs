@@ -166,7 +166,21 @@ namespace PS07C3
                 double pago = Convert.ToDouble(txtPago.Text);
                 double Total_a_pagar = Convert.ToDouble(lblTotalPagar.Text);
 
-                lblDevuelta.Text = Convert.ToString(pago - Total_a_pagar);
+                if (pago < Total_a_pagar)
+                {
+                    MessageBox.Show(this, "El monto recibido es menor que el total a pagar.", "POSS",
+                                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                lblDevuelta.Text = (pago - Total_a_pagar).ToString("N2");
+
+                // Confirma el pago y regresa a la pantalla de venta
+                EPago = true;
+                vtaMetodoPago = EfectivoCard ? "Tarjeta" : "Efectivo";
+                vtaPago = txtPago.Text;
+                vtaDevuelta = (pago - Total_a_pagar).ToString("F2");
+                this.Close();
             }
 
         }

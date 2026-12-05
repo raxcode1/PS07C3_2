@@ -77,6 +77,17 @@ namespace PS07C3
             return string.Empty;
         }
 
+        // Usados por frmClientes (codigo compartido del grupo)
+        public static string Ciudades(string _ciudad)
+        {
+            return Buscar.Ciudades(_ciudad);
+        }
+
+        public static string TipoCliente(string _tipo)
+        {
+            return Buscar.TipoCliente(_tipo);
+        }
+
         public static string ClienteAlContado(string articulo)
         {
             using (SqlConnection cxn = new SqlConnection(cnn.db))

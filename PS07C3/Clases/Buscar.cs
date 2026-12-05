@@ -34,7 +34,7 @@ namespace PS07C3
 
         public static void BorrarSubcategoria(string _categoria)
         {
-            string _query = @"DELETE FROM Categorias_Sub  WHERE IDCATEGORIA = @IDCATEGORIA";
+            string _query = @"DELETE FROM Categorias_Sub  WHERE TRY_CONVERT(int, IDCATEGORIA) = TRY_CONVERT(int, @IDCATEGORIA)";
 
             using (SqlConnection cnx = new SqlConnection(cnn.db))
             {
@@ -53,8 +53,8 @@ namespace PS07C3
             string nombreSubCategoria = string.Empty;
             string query = @"SELECT NOMBRE 
                        FROM Categorias_Sub 
-                      WHERE IDCATEGORIA = @IDCATEGORIA 
-                        AND SUBCATEGORIA = @SUBCATEGORIA";
+                      WHERE TRY_CONVERT(int, IDCATEGORIA)  = TRY_CONVERT(int, @IDCATEGORIA)
+                        AND TRY_CONVERT(int, SUBCATEGORIA) = TRY_CONVERT(int, @SUBCATEGORIA)";
 
             using (SqlConnection cnx = new SqlConnection(cnn.db))
             using (SqlCommand cmd = new SqlCommand(query, cnx))
@@ -221,5 +221,120 @@ namespace PS07C3
             ActualizaArticuloInventario(_id, _secuencia);
         }
 
+    
+        public static string Ciudades(string _ciudad)
+        {
+            string _query = @"SELECT CiudadNombre FROM CIUDADES WHERE IDCIUDAD = TRY_CONVERT(int, @A1)";
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            using (SqlCommand cmd = new SqlCommand(_query, cnx))
+            {
+                cnx.Open();
+                cmd.Parameters.AddWithValue("@A1", _ciudad);
+                using (SqlDataReader rs = cmd.ExecuteReader())
+                {
+                    if (rs.Read())
+                    {
+                        return rs["CiudadNombre"].ToString();
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        public static string TipoCliente(string _tipo)
+        {
+            string _query = @"SELECT TipoNombre FROM TIPOCLIENTES WHERE IDTIPO = @A1";
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            using (SqlCommand cmd = new SqlCommand(_query, cnx))
+            {
+                cnx.Open();
+                cmd.Parameters.AddWithValue("@A1", _tipo);
+                using (SqlDataReader rs = cmd.ExecuteReader())
+                {
+                    if (rs.Read())
+                    {
+                        return rs["TipoNombre"].ToString();
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        // ------------------------------------------------------
+        // Usados por frmCajas / frmCajasMvto
+        // ------------------------------------------------------
+        public static string Cajas(string _sucursal, string _caja)
+        {
+            // devuelve el nombre de la caja solo si esta activa
+            string _query = @"SELECT NOMBRE FROM CAJAS
+                               WHERE IDSUCURSAL = @A1 AND IDCAJA = @A2 AND ACTIVA = 1";
+
+            if (string.IsNullOrWhiteSpace(_sucursal) || string.IsNullOrWhiteSpace(_caja)) return null;
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            using (SqlCommand cmd = new SqlCommand(_query, cnx))
+            {
+                cmd.Parameters.AddWithValue("@A1", _sucursal);
+                cmd.Parameters.AddWithValue("@A2", _caja);
+                cnx.Open();
+                object r = cmd.ExecuteScalar();
+                return r == null || r == DBNull.Value ? null : r.ToString();
+            }
+        }
+
+        public static string Cajero(string _cajero)
+        {
+            string _query = @"SELECT NOMBRE FROM Usuario
+                               WHERE RecordID = TRY_CONVERT(int, @A1) AND ACTIVO = 1";
+
+            if (string.IsNullOrWhiteSpace(_cajero)) return null;
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            using (SqlCommand cmd = new SqlCommand(_query, cnx))
+            {
+                cmd.Parameters.AddWithValue("@A1", _cajero);
+                cnx.Open();
+                object r = cmd.ExecuteScalar();
+                return r == null || r == DBNull.Value ? null : r.ToString();
+            }
+        }
+
+        public static string TurnoDelCajero(string _cajero)
+        {
+            // turno asignado al usuario (Usuario.TURNO), para sugerirlo en la apertura
+            string _query = @"SELECT TURNO FROM Usuario WHERE RecordID = TRY_CONVERT(int, @A1)";
+
+            if (string.IsNullOrWhiteSpace(_cajero)) return null;
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            using (SqlCommand cmd = new SqlCommand(_query, cnx))
+            {
+                cmd.Parameters.AddWithValue("@A1", _cajero);
+                cnx.Open();
+                object r = cmd.ExecuteScalar();
+                return r == null || r == DBNull.Value ? null : r.ToString();
+            }
+        }
+
+        public static string Turnos(string _turno)
+        {
+            string _query = @"SELECT NOMBRE FROM TURNOS
+                               WHERE IDTURNO = TRY_CONVERT(int, @A1) AND ACTIVO = 1";
+
+            if (string.IsNullOrWhiteSpace(_turno)) return null;
+
+            using (SqlConnection cnx = new SqlConnection(cnn.db))
+            using (SqlCommand cmd = new SqlCommand(_query, cnx))
+            {
+                cmd.Parameters.AddWithValue("@A1", _turno);
+                cnx.Open();
+                object r = cmd.ExecuteScalar();
+                return r == null || r == DBNull.Value ? null : r.ToString();
+            }
+        }
     }
 }

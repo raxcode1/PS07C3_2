@@ -542,8 +542,19 @@ namespace PS07C3
         {
             if (lblTotalPagar.Text != string.Empty)
             {
-                frmPays frmPays = new frmPays(lblSubTotal.Text, lblImpuesto.Text, lblTotalPagar.Text);
-                frmPays.ShowDialog();
+                frmPays frmPays;
+                try
+                {
+                    frmPays = new frmPays(lblSubTotal.Text, lblImpuesto.Text, lblTotalPagar.Text);
+                    frmPays.StartPosition = FormStartPosition.CenterParent;
+                    frmPays.ShowDialog(this);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, "No se pudo abrir la ventana de pago: " + ex.Message, "POSS",
+                                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
 
                 if (frmPays.EPago == true)
                 {
@@ -557,7 +568,7 @@ namespace PS07C3
 
         private void btnF6_Click(object sender, EventArgs e)
         {
-
+            LimpiarFormulario();
         }
 
         private void btnPrint_Click(object sender, EventArgs e)
@@ -588,7 +599,7 @@ namespace PS07C3
 
         private void btnSalir_Click(object sender, EventArgs e)
         {
-
+            this.Close();
         }
 
         private void btnF5_Click(object sender, EventArgs e)

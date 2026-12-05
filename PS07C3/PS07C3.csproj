@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -162,6 +162,60 @@
     <Compile Include="Formulario\frmPOS.Designer.cs">
       <DependentUpon>frmPOS.cs</DependentUpon>
     </Compile>
+    <Compile Include="Formulario\frmClientes.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmClientes.Designer.cs">
+      <DependentUpon>frmClientes.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Formulario\frmClientes.resx">
+      <DependentUpon>frmClientes.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="Formulario\frmVENCTE.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENCTE.Designer.cs">
+      <DependentUpon>frmVENCTE.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Formulario\frmVENCTE.resx">
+      <DependentUpon>frmVENCTE.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="Formulario\frmVENCAJAS.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENCAJAS.Designer.cs">
+      <DependentUpon>frmVENCAJAS.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmVENCAJERO.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENCAJERO.Designer.cs">
+      <DependentUpon>frmVENCAJERO.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmVENTURNO.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENTURNO.Designer.cs">
+      <DependentUpon>frmVENTURNO.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formulario\frmVENCIUDAD.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENCIUDAD.Designer.cs">
+      <DependentUpon>frmVENCIUDAD.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Formulario\frmVENCIUDAD.resx">
+      <DependentUpon>frmVENCIUDAD.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Include="Formulario\frmVENTIPO.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formulario\frmVENTIPO.Designer.cs">
+      <DependentUpon>frmVENTIPO.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="Formulario\frmVENTIPO.resx">
+      <DependentUpon>frmVENTIPO.cs</DependentUpon>
+    </EmbeddedResource>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Formulario\frmCategorias.resx">

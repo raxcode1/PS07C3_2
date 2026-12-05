@@ -306,7 +306,18 @@ namespace PS07C3
         // ------------------------------------------------------
         private void btnArticulo_Click(object sender, EventArgs e)
         {
+            // Boton "..." de categoria (el disenador lo conecta a este evento): abre la consulta
+            using (frmVENCATEGORIAS frm = new frmVENCATEGORIAS())
+            {
+                frm.ShowDialog();
 
+                if (frm.EData)
+                {
+                    txtCategoria.Text = frm.var1;
+                    BuscarDatos(txtCategoria.Text);
+                    txtNombre.Focus();
+                }
+            }
         }
 
         private void btnSucursal_Click(object sender, EventArgs e)

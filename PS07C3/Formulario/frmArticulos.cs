@@ -154,19 +154,25 @@ namespace PS07C3
 
         private void btnSuplidor_Click(object sender, EventArgs e)
         {
-            frmVENSUPLIDOR frm = new frmVENSUPLIDOR();
-            frm.Show();
-
-            if (frm.EData)
+            // ShowDialog espera a que el usuario elija; con Show() la seleccion nunca regresaba
+            using (frmVENSUPLIDOR frm = new frmVENSUPLIDOR())
             {
-                txtSuplidor.Text = frm.var1;
-                lblSuplidor.Text = frm.var2;
+                frm.ShowDialog();
+
+                if (frm.EData)
+                {
+                    txtSuplidor.Text = frm.var1;
+                    lblSuplidor.Text = frm.var2;
+                }
             }
         }
 
         private void txtSuplidor_KeyDown(object sender, KeyEventArgs e)
         {
-            btnSuplidor.PerformClick();
+            if (e.KeyCode == Keys.F4)
+            {
+                btnSuplidor.PerformClick();
+            }
         }
 
         private void txtSuplidor_KeyPress(object sender, KeyPressEventArgs e)
